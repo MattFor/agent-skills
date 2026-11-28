@@ -54,6 +54,10 @@ stands on its own, because the agent has none of your context:
 - the goal, the files or area involved, and any constraints
 - the exact command that proves it works (test, build, lint)
 - "Do not commit. End with a 3-line summary: what changed, what you ran, what's left."
+- if the user wants the workers to push or open pull requests: one push per finished task, after the
+  check command passed locally, never a push to see what CI says. In a private repo hosted CI is
+  billed per job, by the whole minute, from a small monthly allowance, and many workers pushing
+  fix-ups empty it in hours.
 
 Rules that every brief shares go in one file, added after the task:
 `cat task.txt rules.txt | $D ...`.
