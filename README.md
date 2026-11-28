@@ -12,7 +12,7 @@ Agent skills for UI verification, releases, dependency updates, disk cleanup, lo
 | [`dependency-updates`](skills/dependency-updates/SKILL.md) | Lists Dependabot and Renovate pull requests across repos, merges the green ones, fixes or reports the failing ones.                                                                                 |
 | [`disk-cleanup`](skills/disk-cleanup/SKILL.md)             | Frees disk space safely: measures, separates regenerable build output and caches from user data, deletes only what regenerates or what you approve.                                                 |
 | [`logo-design`](skills/logo-design/SKILL.md)               | Brief to production files: concepts, clean geometric SVG, testing at 16 px and in one colour, presentation boards, export variants, and a searchable library of 1,400+ classified real-world logos. |
-| [`orchestrator`](skills/orchestrator/SKILL.md)             | Hands the work to other coding agents on the machine (Codex, Cursor, Copilot, local Ollama models, headless Claude Code), then verifies what they did.                                              |
+| [`orchestrator`](skills/orchestrator/SKILL.md)             | Hands the work to other coding agents on the machine (Codex, Cursor, Copilot, Antigravity, Vibe, local Ollama models, headless Claude Code), then verifies what they did.                           |
 | [`release`](skills/release/SKILL.md)                       | Cuts a release: SemVer bump, a changelog entry written for users, version files, tag, CI publishing, and a check of the release page and registry.                                                  |
 | [`tracker`](skills/tracker/SKILL.md)                       | Reads and updates a [simple-project-tracker](https://github.com/MattFor/simple-project-tracker) project list and todo list.                                                                         |
 | [`verify-ui`](skills/verify-ui/SKILL.md)                   | Verifies visible changes by looking at them: screenshots of web pages, desktop apps and terminal UIs across sizes and themes, before/after diffs, console errors.                                   |
@@ -25,7 +25,7 @@ commands otherwise.
 ## Requirements
 
 - `logo-design`: Python 3.11+. PNG export uses `rsvg-convert`, Inkscape or CairoSVG when one is installed.
-- `orchestrator`: at least one of `codex`, `cursor-agent`, `copilot`, `claude`, or `codex` with Ollama.
+- `orchestrator`: at least one of `codex`, `cursor-agent`, `copilot`, `agy`, `vibe`, `claude`, or `codex` with Ollama. With `tmux` it can show every agent in its own pane, and with `jq` Claude's work as it happens.
 - `tracker`: the `tracker` CLI from simple-project-tracker.
 - `dependency-updates`: the GitHub CLI (`gh`), logged in.
 - `verify-ui`, `disk-cleanup`, `release`: nothing beyond the tools of the project at hand; ImageMagick for image comparison.
@@ -51,8 +51,8 @@ By hand: clone the repo and link each folder under `skills/` into your agent's p
 
 ## Usage
 
-Skills load on their own when a request matches their description ("design a logo for…", "orchestrate
-this", "add a todo"). In Claude Code they are also slash commands, such as `/verify-ui` or `/release`.
+Skills load on their own when a request matches their description ("design a logo for…", "you are the
+orchestrator", "add a todo"). In Claude Code they are also slash commands, such as `/verify-ui` or `/release`.
 
 <!-- TODO(user): Disclosure section, if you want one. -->
 

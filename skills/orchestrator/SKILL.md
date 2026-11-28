@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Orchestrator mode. Hand the actual work to other coding agents on this machine (Codex, Cursor, Copilot, local Ollama models, headless Claude), then review, test and verify what they did while spending few tokens yourself. Use when the user says "you are the orchestrator", "orchestrate this", "delegate this to other agents" or /orchestrator.
+description: Orchestrator mode. Hand the actual work to the other coding agents on this machine (Codex, Cursor, Copilot, Antigravity, Vibe, local Ollama models, headless Claude), then review, test and verify what they did while spending few tokens yourself. Use only when the user says "you are the orchestrator" or runs /orchestrator. A bare "orchestrate this" or "delegate this" does not mean this skill: ask first whether they want every agent on the machine (this skill) or only your own models and subagents.
 ---
 
 # Orchestrator
@@ -10,29 +10,53 @@ expensive resource: don't read code the agents will read, and don't redo their w
 
 `D=<this skill's dir>/scripts/delegate`
 
+## 0. Check that this is what was asked
+
+"You are the orchestrator", `/orchestrator`, or a request that names the agents to use means
+this skill. A looser wording ("orchestrate this", "delegate it") usually means your own models,
+so ask one question before anything else, with the first answer as the default:
+
+1. Your own models only: leave this skill and split the work across your own subagents, with
+   a model set on each.
+2. Every agent on this machine: carry on below.
+
+A brief that already says which agents to use (a sub-orchestrator's brief, for example) is the
+answer: don't ask again.
+
 ## 1. Find the agents (once per session)
 
-`$D list` prints one line per usable agent: `codex`, `cursor`, `copilot`, `claude`,
-`local` (Ollama through Codex `--oss`, with the model list). Use only agents it lists.
+`$D list` prints one line per usable agent. Use only agents it lists.
 
-Suggested roles:
+- **codex / cursor / copilot / agy / vibe**: real implementation work (`agy` is Antigravity,
+  `vibe` is Mistral Vibe). Spread tasks across them so no single subscription carries everything.
+- **claude**: headless Claude Code (Sonnet by default). Good at reviews and tests. The `list`
+  line says what pays for it, see Billing below.
+- **local**: free but weak (Ollama through Codex `--oss`). It often describes a fix instead of
+  applying it. Give it small, mechanical tasks only, and always check that a diff exists.
 
-- **codex / cursor / copilot**: real implementation work. Spread tasks across them so
-  no single subscription carries everything.
-- **claude**: headless Claude Code (Sonnet by default). Good at reviews and tests; uses
-  `ANTHROPIC_API_KEY` (from the environment or `~/.config/secrets/env`) to bill Console API
-  credits instead of the Max plan when set.
-- **local**: free but weak. It often describes a fix instead of applying it. Give it
-  small, mechanical tasks only, and always check that a diff exists.
+Models: leave `[model]` out to get the agent's default. Pass one only when
+`$D models <agent>` prints that name; a guessed name fails the run.
+
+An agent that fails with a quota, rate-limit or login error is out for this session. Move its
+task to another agent instead of retrying.
+
+Billing: for `claude`, the script takes the first of `ANTHROPIC_DELEGATE_API_KEY` and
+`ANTHROPIC_API_KEY` that it finds, in the environment and then in `~/.config/secrets/env`.
+With a key the run bills Console API credits; without one, the logged-in plan. When the
+credits run out ("credit balance is too low"), `DELEGATE_LOGIN=1` skips the key.
 
 ## 2. Split and brief
 
 Break the job into tasks that each touch a separate area. Write every brief so it
 stands on its own, because the agent has none of your context:
 
+- first line: a short title (`status` and the panes show it)
 - the goal, the files or area involved, and any constraints
 - the exact command that proves it works (test, build, lint)
 - "Do not commit. End with a 3-line summary: what changed, what you ran, what's left."
+
+Rules that every brief shares go in one file, added after the task:
+`cat task.txt rules.txt | $D ...`.
 
 ## 3. Run
 
@@ -44,6 +68,8 @@ TASK
 
 - Run several delegate calls at once in the background (Claude Code: `run_in_background`;
   plain shell: `&` then `wait`) and wait for them to finish instead of polling.
+  `$D status` lists the newest runs: start time, running / exit code / killed, agent, model,
+  folder, title, and the latest output line of a running one.
 - You can be any of these agents yourself; don't delegate to your own kind unless you want
   a fresh context.
 - Agents running in parallel must not share a working tree. Give each one
@@ -52,8 +78,12 @@ TASK
   can. The script only refuses `<dir>` = `$HOME` or `/`. Step 4 is the safety net.
 - Output is the agent's final message, capped at `DELEGATE_MAX_CHARS` (3000), plus a
   log path. Open the log only when the summary doesn't add up, and then `tail` or
-  `grep` it. Never `cat` the whole log. `DELEGATE_TIMEOUT` defaults to 1800 s;
-  `DELEGATE_LOCAL_MODEL` picks the Ollama model for `local`.
+  `grep` it. Never `cat` the whole log. `DELEGATE_TIMEOUT` defaults to 1800 s, so raise it
+  for a big task; `DELEGATE_LOCAL_MODEL` picks the Ollama model for `local`.
+- With `DELEGATE_PANES=<tmux session>` every run also gets a pane in window `agents` of that
+  session, which closes when the run ends. Codex and Claude show their work as it happens,
+  the other agents only their final message. If the variable is already set in your
+  environment, someone is watching those panes: leave it alone.
 
 ## 4. Verify (never skip this)
 

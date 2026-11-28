@@ -1,23 +1,109 @@
 #!/bin/sh
 # delegate list                         show agents usable on this machine
+# delegate models <agent>               model names that agent accepts
+# delegate status [n]                   the n newest runs (default 15): start, state, agent, model, folder, task
 # delegate <agent> <dir> [model] < task run one agent headless in <dir>, print only its final message
+# DELEGATE_PANES=<tmux session> also shows every run live in its own pane (window "agents" of that session).
 set -eu
-state=${XDG_STATE_HOME:-$HOME/.local/state}/orchestrator
+state=${DELEGATE_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/orchestrator}
+secrets=$HOME/.config/secrets/env
+self=$(cd "$(dirname "$0")" && pwd)/${0##*/}
 have() { command -v "$1" >/dev/null 2>&1; }
+# jq: one readable line per event of Claude's stream-json; any other line passes through unchanged.
+# shellcheck disable=SC2016
+show='. as $l | try (fromjson | if type == "object" then (select(.type == "assistant") | .message.content[]? | if .type == "text" then .text elif .type == "tool_use" then "> \(.name) \(.input | tostring | .[0:200])" else empty end) else $l end) catch $l'
 
-if [ "${1:-}" = list ]; then
-    have codex && echo "codex    $(codex --version 2>/dev/null)"
-    have cursor-agent && echo "cursor   $(cursor-agent status 2>&1 | grep -q "Logged in" && echo logged in || echo not logged in)"
-    have copilot && echo "copilot  $(copilot --version 2>/dev/null | head -1)"
-    have claude && echo "claude   $(claude --version 2>/dev/null)"
-    if have codex && have ollama && ollama list >/dev/null 2>&1; then
-        echo "local    ollama: $(ollama list | awk 'NR>1 && $1 !~ /embed/ {printf "%s ", $1}')"
-    fi
-    exit 0
-fi
+# Sets key and key_name from the first of these that is set: the environment first, then the secrets file.
+find_key() {
+    key='' key_name=''
+    [ -z "${DELEGATE_LOGIN:-}" ] || return 0
+    for n in ANTHROPIC_DELEGATE_API_KEY ANTHROPIC_API_KEY; do
+        eval "key=\${$n:-}"
+        if [ -z "$key" ] && [ -r "$secrets" ]; then
+            key=$(awk -v n="$n" '$0 ~ "^(export[[:space:]]+)?" n "=" {sub(/^[^=]*=/, ""); gsub(/^[[:space:]"'"'"']+|[[:space:]"'"'"']+$/, ""); print; exit}' "$secrets")
+        fi
+        [ -z "$key" ] || {
+            key_name=$n
+            return 0
+        }
+    done
+}
+
+case ${1:-} in
+    list)
+        have codex && echo "codex    $(codex --version 2>/dev/null)"
+        have cursor-agent && echo "cursor   $(cursor-agent status 2>&1 | grep -q "Logged in" && echo logged in || echo not logged in)"
+        have copilot && echo "copilot  $(copilot --version 2>/dev/null | head -1)"
+        have agy && echo "agy      Antigravity $(agy --version 2>/dev/null | head -1)"
+        have vibe && echo "vibe     $(vibe --version 2>/dev/null | head -1)"
+        if have claude; then
+            find_key
+            echo "claude   $(claude --version 2>/dev/null), billed to: ${key_name:-the logged-in plan}"
+        fi
+        if have codex && have ollama && ollama list >/dev/null 2>&1; then
+            echo "local    ollama: $(ollama list | awk 'NR>1 && $1 !~ /embed/ {printf "%s ", $1}')"
+        fi
+        exit 0
+        ;;
+    models)
+        case ${2:-} in
+            codex) codex debug models | grep -oE '"slug": ?"[^"]*"' | cut -d'"' -f4 ;;
+            cursor) cursor-agent --list-models ;;
+            agy) agy models ;;
+            local) ollama list ;;
+            claude) echo "haiku, sonnet, opus (the newest of each), or a full model id" ;;
+            *) echo "no model list for '${2:-}': leave the model out to use its default" ;;
+        esac
+        exit 0
+        ;;
+    status)
+        set -- "${2:-15}" "$state"/*.run
+        n=$1
+        shift
+        [ -e "$1" ] || exit 0
+        [ $# -le "$n" ] || shift $(($# - n))
+        for f; do
+            b=${f%.run} rc=''
+            {
+                read -r agent model dir || :
+                read -r rc || :
+            } <"$f"
+            # ponytail: a reused pid shows a killed run as running; store the start time too if that ever matters
+            if [ -n "$rc" ]; then
+                st="exit $rc"
+            elif kill -0 "${b##*-}" 2>/dev/null; then
+                st=running
+            else
+                st=killed
+            fi
+            printf '%s  %-8s %s %s %s: %s\n' "$(echo "${b##*/}" | sed 's/^[0-9]*-\(..\)\(..\)\(..\)-.*/\1:\2:\3/')" \
+                "$st" "$agent" "$model" "${dir##*/}" "$(head -n 1 "$b.task" | cut -c1-70)"
+            [ "$st" != running ] || {
+                if have jq; then tail -n 20 "$b.log" | jq -rR "$show"; else tail -n 3 "$b.log"; fi 2>/dev/null \
+                    | awk 'NF {l = $0} END {if (l != "") print "          now: " substr(l, 1, 110)}'
+            }
+        done
+        exit 0
+        ;;
+    view)
+        # What a pane runs: the task's first lines, then the run's output as it arrives.
+        b=$2
+        head -n 4 "$b.task" | cut -c1-200
+        echo ----
+        if have jq; then
+            tail -q -n +1 -F "$b.log" "$b.out" 2>/dev/null | jq --unbuffered -rR "$show" &
+        else
+            tail -q -n +1 -F "$b.log" "$b.out" 2>/dev/null &
+        fi
+        # The pane closes a few seconds after the run's process is gone, however it ended.
+        while kill -0 "${b##*-}" 2>/dev/null; do sleep 2; done
+        sleep 5
+        exit 0
+        ;;
+esac
 
 [ $# -ge 2 ] || {
-    sed -n '2,3p' "$0" >&2
+    sed -n '2,6p' "$0" >&2
     exit 2
 }
 agent=$1 dir=$(cd "$2" && pwd) model=${3:-}
@@ -32,6 +118,18 @@ cat >"$base.task"
     echo "empty task on stdin" >&2
     exit 2
 }
+echo "$agent ${model:--} $dir" >"$base.run"
+if [ -n "${DELEGATE_PANES:-}" ] && have tmux; then
+    # -S creates the window unless it exists, as one tmux command, so parallel runs end up in the same window.
+    p=$(tmux new-window -dS -P -F '#{pane_id}' -t "$DELEGATE_PANES:" -n agents sh "$self" view "$base" 2>/dev/null) || p=''
+    [ -n "$p" ] || p=$(tmux split-window -d -P -F '#{pane_id}' -t "$DELEGATE_PANES:agents" sh "$self" view "$base" 2>/dev/null) || p=''
+    # No pane (no such session, no room) is not a reason to fail the run.
+    [ -z "$p" ] || {
+        tmux select-layout -t "$p" tiled
+        tmux select-pane -t "$p" -T "$agent ${model:+$model }${dir##*/}"
+        tmux set-option -w -t "$p" pane-border-status top
+    } || :
+fi
 cd "$dir"
 t="timeout ${DELEGATE_TIMEOUT:-1800}"
 rc=0
@@ -53,30 +151,48 @@ case $agent in
         [ -n "$model" ] && set -- "$@" --model "$model"
         $t copilot "$@" -p "$(cat "$base.task")" >"$base.out" 2>"$base.log" || rc=$?
         ;;
+    agy)
+        set -- --dangerously-skip-permissions
+        [ -n "$model" ] && set -- "$@" --model "$model"
+        $t agy "$@" -p "$(cat "$base.task")" >"$base.out" 2>"$base.log" </dev/null || rc=$?
+        ;;
+    vibe)
+        set -- --auto-approve --trust --workdir "$dir" --prompt-file "$base.task"
+        [ -n "$model" ] && set -- "$@" --model "$model"
+        $t vibe "$@" >"$base.out" 2>"$base.log" </dev/null || rc=$?
+        ;;
     claude)
-        # Use ANTHROPIC_API_KEY (env or ~/.config/secrets/env) so headless runs bill Console API credits.
-        api_key=${ANTHROPIC_API_KEY:-}
-        if [ -z "$api_key" ] && [ -r "$HOME/.config/secrets/env" ]; then
-            api_key=$(awk '/^(export[[:space:]]+)?ANTHROPIC_API_KEY=/{sub(/^[^=]*=/, ""); gsub(/^[[:space:]"'"'"']+|[[:space:]"'"'"']+$/, ""); print; exit}' "$HOME/.config/secrets/env")
-        fi
-        # CLAUDE_NOTIFY_OFF: lets a notification hook stay quiet for headless runs
-        if [ -n "$api_key" ]; then
-            $t env -u CLAUDECODE -u ANTHROPIC_AUTH_TOKEN -u CLAUDE_CODE_OAUTH_TOKEN \
-                ANTHROPIC_API_KEY="$api_key" CLAUDE_NOTIFY_OFF=1 \
-                claude -p --model "${model:-sonnet}" --dangerously-skip-permissions \
-                <"$base.task" >"$base.out" 2>"$base.log" || rc=$?
-        else
-            $t env -u CLAUDECODE CLAUDE_NOTIFY_OFF=1 claude -p --model "${model:-sonnet}" --dangerously-skip-permissions \
-                <"$base.task" >"$base.out" 2>"$base.log" || rc=$?
+        find_key
+        (
+            # CLAUDE_NOTIFY_OFF: lets a notification hook stay quiet for headless runs
+            export CLAUDE_NOTIFY_OFF=1
+            unset CLAUDECODE ANTHROPIC_API_KEY
+            # A key bills Console API credits instead of the logged-in plan. Exported, never an argument: `ps` shows arguments.
+            if [ -n "$key" ]; then
+                unset ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN
+                export ANTHROPIC_API_KEY="$key"
+            fi
+            set -- claude -p --model "${model:-sonnet}" --dangerously-skip-permissions
+            if have jq; then
+                # The event stream goes to the log, where a pane and `status` follow it.
+                exec $t "$@" --verbose --output-format stream-json >"$base.log" 2>&1
+            fi
+            exec $t "$@" >"$base.out" 2>"$base.log"
+        ) <"$base.task" || rc=$?
+        if have jq; then
+            jq -rR 'fromjson? | select(.type == "result") | .result // empty' "$base.log" >"$base.out" || :
         fi
         ;;
     *)
-        echo "unknown agent: $agent (codex cursor copilot claude local)" >&2
+        echo "unknown agent: $agent (codex cursor copilot agy vibe claude local)" >&2
         exit 2
         ;;
 esac
+echo "$rc" >>"$base.run"
+if [ ! -s "$base.out" ]; then
+    if have jq; then jq -rR "$show" "$base.log"; else cat "$base.log"; fi >"$base.out"
+fi
 # Capped so a chatty agent can't flood the orchestrator's context.
-[ -s "$base.out" ] || cp "$base.log" "$base.out"
 tail -c "${DELEGATE_MAX_CHARS:-3000}" "$base.out"
 printf '\n[%s exit=%s log=%s.log]\n' "$agent" "$rc" "$base"
 exit "$rc"
