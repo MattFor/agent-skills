@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Orchestrator mode. Hand the actual work to the other coding agents on this machine (Codex, Cursor, Copilot, Antigravity, Vibe, local Ollama models, headless Claude), then review, test and verify what they did while spending few tokens yourself. Use only when the user says "you are the orchestrator" or runs /orchestrator. A bare "orchestrate this" or "delegate this" does not mean this skill: ask first whether they want every agent on the machine (this skill) or only your own models and subagents.
+description: "Orchestrator mode. Hand the actual work to the other coding agents on this machine (Codex, Cursor, Copilot, Antigravity, Vibe, local Ollama models, headless Claude), then review, test and verify what they did while spending few tokens yourself. Use only when the user says \"you are the orchestrator\" or runs /orchestrator. A bare \"orchestrate this\" or \"delegate this\" does not mean this skill: ask first whether they want every agent on the machine (this skill) or only your own models and subagents."
 ---
 
 # Orchestrator
@@ -78,8 +78,12 @@ TASK
   a fresh context.
 - Agents running in parallel must not share a working tree. Give each one
   `git worktree add ../<name>-<task> -b orch/<task>`, and pass that path as `<dir>`.
-- Every agent runs with no sandbox and no approvals, so it can touch anything the user
-  can. The script only refuses `<dir>` = `$HOME` or `/`. Step 4 is the safety net.
+- Approvals are off for every agent. No agent gets MCP tools, except agy, which cannot
+  drop them per run. Codex runs in its workspace-write sandbox: it writes only in `<dir>`
+  and `/tmp`, cannot write `.git` and has no network, so it cannot install, fetch, commit
+  or push: do those steps yourself, or give one run the old full access with
+  `DELEGATE_CODEX_SANDBOX=danger-full-access`. The other agents can touch anything the
+  user can. The script only refuses `<dir>` = `$HOME` or `/`. Step 4 is the safety net.
 - Output is the agent's final message, capped at `DELEGATE_MAX_CHARS` (3000), plus a
   log path. Open the log only when the summary doesn't add up, and then `tail` or
   `grep` it. Never `cat` the whole log. `DELEGATE_TIMEOUT` defaults to 1800 s, so raise it

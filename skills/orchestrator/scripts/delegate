@@ -29,6 +29,19 @@ find_key() {
     done
 }
 
+# Names of the MCP servers codex or copilot would start in this folder, from their own listing.
+mcp_names() {
+    case $1 in
+        codex) q='.[].name' ;;
+        *) q='.mcpServers | keys[]' ;;
+    esac
+    if have jq && j=$("$1" mcp list --json 2>/dev/null) && [ -n "$j" ] && n=$(printf '%s' "$j" | jq -r "$q" 2>/dev/null); then
+        printf '%s\n' "$n" | grep -E '^[A-Za-z0-9_-]+$' || :
+    else
+        echo "delegate: could not list $1's MCP servers, so they start" >&2
+    fi
+}
+
 case ${1:-} in
     list)
         have codex && echo "codex    $(codex --version 2>/dev/null)"
@@ -112,6 +125,8 @@ if [ "$dir" = "$HOME" ] || [ "$dir" = / ]; then
     exit 2
 fi
 mkdir -p "$state"
+# Tasks, logs and a run's key file are private; a umask would also reach the files the worker creates.
+chmod 700 "$state"
 base=$state/$(date +%Y%m%d-%H%M%S)-$agent-$$
 cat >"$base.task"
 [ -s "$base.task" ] || {
@@ -133,21 +148,28 @@ fi
 cd "$dir"
 t="timeout ${DELEGATE_TIMEOUT:-1800}"
 rc=0
-# No sandbox or approvals for any agent; the orchestrator verifies afterwards.
+# No approvals and no MCP tools (agy can't drop them per run), Codex in workspace-write (DELEGATE_CODEX_SANDBOX names another mode); the orchestrator verifies afterwards.
+[ "$agent" = claude ] && find_key
+# Only claude gets an Anthropic key, and never through the environment its tools inherit.
+unset ANTHROPIC_API_KEY ANTHROPIC_DELEGATE_API_KEY
 case $agent in
     codex | local)
-        set -- exec --skip-git-repo-check -C "$dir" --dangerously-bypass-approvals-and-sandbox -o "$base.out"
+        set -- exec --skip-git-repo-check -C "$dir" -s "${DELEGATE_CODEX_SANDBOX:-workspace-write}" -o "$base.out"
+        # -c mcp_servers={} merges into the user's table, so each server is switched off by name.
+        for s in $(mcp_names codex); do set -- "$@" -c "mcp_servers.$s.enabled=false"; done
         [ "$agent" = local ] && set -- "$@" --oss --local-provider ollama -m "${model:-${DELEGATE_LOCAL_MODEL:-qwen3.6:35b-a3b-coding}}"
         [ "$agent" = codex ] && [ -n "$model" ] && set -- "$@" -m "$model"
         $t codex "$@" - <"$base.task" >"$base.log" 2>&1 || rc=$?
         ;;
     cursor)
-        set -- -p --output-format text --force --trust --workspace "$dir"
+        # Grok has no per-run switch for its own servers: they start, but every MCP tool is denied.
+        set -- -p --output-format text --force --trust --workspace "$dir" --deny 'mcp__*'
         [ -n "$model" ] && set -- "$@" --model "$model"
-        $t cursor-agent "$@" "$(cat "$base.task")" >"$base.out" 2>"$base.log" || rc=$?
+        GROK_CLAUDE_MCPS_ENABLED=0 GROK_CURSOR_MCPS_ENABLED=0 $t cursor-agent "$@" "$(cat "$base.task")" >"$base.out" 2>"$base.log" || rc=$?
         ;;
     copilot)
-        set -- -s --allow-all
+        set -- -s --allow-all --disable-builtin-mcps
+        for s in $(mcp_names copilot); do set -- "$@" --disable-mcp-server "$s"; done
         [ -n "$model" ] && set -- "$@" --model "$model"
         $t copilot "$@" -p "$(cat "$base.task")" >"$base.out" 2>"$base.log" || rc=$?
         ;;
@@ -159,20 +181,28 @@ case $agent in
     vibe)
         set -- --auto-approve --trust --workdir "$dir" --prompt-file "$base.task"
         [ -n "$model" ] && set -- "$@" --model "$model"
-        $t vibe "$@" >"$base.out" 2>"$base.log" </dev/null || rc=$?
+        VIBE_ENABLE_MCP=false $t vibe "$@" >"$base.out" 2>"$base.log" </dev/null || rc=$?
         ;;
     claude)
-        find_key
+        # A key bills Console API credits instead of the plan. apiKeyHelper reads it from a private file: never argv or env.
+        if [ -n "$key" ]; then
+            # Key files of killed runs go too.
+            for f in "$state"/*.key; do
+                p=${f%.key}
+                [ ! -e "$f" ] || kill -0 "${p##*-}" 2>/dev/null || rm -f "$f"
+            done
+            trap 'rm -f "$base.key"' EXIT
+            (umask 077 && printf '%s' "$key" >"$base.key")
+        fi
         (
             # CLAUDE_NOTIFY_OFF: lets a notification hook stay quiet for headless runs
-            export CLAUDE_NOTIFY_OFF=1
-            unset CLAUDECODE ANTHROPIC_API_KEY
-            # A key bills Console API credits instead of the logged-in plan. Exported, never an argument: `ps` shows arguments.
+            export CLAUDE_NOTIFY_OFF=1 ENABLE_CLAUDEAI_MCP_SERVERS=false
+            unset CLAUDECODE
+            set -- claude -p --model "${model:-sonnet}" --dangerously-skip-permissions --strict-mcp-config
             if [ -n "$key" ]; then
                 unset ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN
-                export ANTHROPIC_API_KEY="$key"
+                set -- "$@" --settings "{\"apiKeyHelper\": \"cat '$base.key'\"}"
             fi
-            set -- claude -p --model "${model:-sonnet}" --dangerously-skip-permissions
             if have jq; then
                 # The event stream goes to the log, where a pane and `status` follow it.
                 exec $t "$@" --verbose --output-format stream-json >"$base.log" 2>&1

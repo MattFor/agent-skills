@@ -1,6 +1,6 @@
 ---
 name: dependency-updates
-description: Handle dependency-bot pull requests (Dependabot, Renovate): list them across repos, merge the ones with green checks, fix or report the failing ones. Use for "merge the dependabot PRs", "update dependencies", "dependabot is failing".
+description: "Handle dependency-bot pull requests (Dependabot, Renovate): list them across repos, merge the ones with green checks, fix or report the failing ones. Use for \"merge the dependabot PRs\", \"update dependencies\", \"dependabot is failing\"."
 ---
 
 # Dependency updates
