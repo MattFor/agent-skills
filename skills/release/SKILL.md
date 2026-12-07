@@ -1,6 +1,6 @@
 ---
 name: release
-description: "Cut a software release: pick the SemVer bump, write the user-facing changelog entry, bump every version file, tag, let CI publish, verify the release page and registry. Use for \"release\", \"publish a new version\", \"bump the version\", \"write the changelog\"."
+description: 'Cut a software release: pick the SemVer bump, write the user-facing changelog entry, bump every version file, tag, let CI publish, verify the release page and registry. Use for "release", "publish a new version", "bump the version", "write the changelog".'
 ---
 
 # Release

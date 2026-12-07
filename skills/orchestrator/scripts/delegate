@@ -148,13 +148,13 @@ fi
 cd "$dir"
 t="timeout ${DELEGATE_TIMEOUT:-1800}"
 rc=0
-# No approvals and no MCP tools (agy can't drop them per run), Codex in workspace-write (DELEGATE_CODEX_SANDBOX names another mode); the orchestrator verifies afterwards.
+# No sandbox, approvals or MCP tools (agy can't drop MCP tools per run); the orchestrator verifies afterwards.
 [ "$agent" = claude ] && find_key
 # Only claude gets an Anthropic key, and never through the environment its tools inherit.
 unset ANTHROPIC_API_KEY ANTHROPIC_DELEGATE_API_KEY
 case $agent in
     codex | local)
-        set -- exec --skip-git-repo-check -C "$dir" -s "${DELEGATE_CODEX_SANDBOX:-workspace-write}" -o "$base.out"
+        set -- exec --skip-git-repo-check -C "$dir" --dangerously-bypass-approvals-and-sandbox -o "$base.out"
         # -c mcp_servers={} merges into the user's table, so each server is switched off by name.
         for s in $(mcp_names codex); do set -- "$@" -c "mcp_servers.$s.enabled=false"; done
         [ "$agent" = local ] && set -- "$@" --oss --local-provider ollama -m "${model:-${DELEGATE_LOCAL_MODEL:-qwen3.6:35b-a3b-coding}}"
