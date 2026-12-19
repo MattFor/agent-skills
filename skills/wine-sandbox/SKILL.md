@@ -31,6 +31,7 @@ firejail --quiet --noprofile --net=none --private=GAMEROOT/home --private-tmp wi
 
 - `--net=none` leaves loopback only. Check inside the jail with `ip -br link`.
 - `--private=DIR` is a home of its own. `--private-tmp` hides other programs' sockets in `/tmp`.
+- A game folder inside the home folder: use `--whitelist=GAMEROOT` in place of `--private`. `--private` hides the game with the rest of the home folder; `--whitelist` shows an empty home that holds only that folder.
 - Each jail has its own `/tmp` and so its own wineserver. Take a lock (`flock`) so two programs never use the prefix at once.
 - Still open: the X server (under X11 a program can read the screen and the keys) and `/run/user/UID`. Say so in the report.
 - A program that wants its online part gets no silent exception. Ask the user.
