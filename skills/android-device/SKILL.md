@@ -12,6 +12,7 @@ Ask the device before you promise anything about it: its ABIs, its users, who ow
 `droid devices` (from [agent-tools](https://github.com/MattFor/agent-tools)) prints serial, state, model, Android release and ABIs. Without it: `adb devices -l`, then `adb -s SERIAL shell getprop ro.product.cpu.abilist`.
 
 - `unauthorized`: the user must accept the debugging prompt on the device. Say what to tap and wait.
+- More than one device (a phone and an emulator): name it in every command, `droid CMD -s SERIAL …` or `ANDROID_SERIAL`. Without a serial, `droid` can take the emulator when you mean the phone.
 - Wireless debugging: `droid pair HOST:PORT CODE` once, then `droid connect HOST:PORT`. The pairing dialog gives a new code and port every time, and the pairing port is not the connect port.
 - A device on another network segment can be reachable from one machine only. Set `DROID_RELAY` to a command prefix (`ssh host`) and the same `droid` commands run there.
 - An adb server that stays up holds the USB device and keeps polling; on some desktops that disturbs audio. `droid` stops the server that it started. Stop one that you started by hand with `adb kill-server`.
@@ -21,7 +22,7 @@ Done when one device is in state `device` and you know its ABIs and Android rele
 ## 2. Do the task
 
 | Task                  | With agent-tools                                                                  | Without                                                                              |
-| --------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+|-----------------------|-----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
 | See the screen        | `droid shot out.png`, `droid ui [REGEX]` (text with the point to tap)             | `adb exec-out screencap -p > out.png`, `uiautomator dump`                            |
 | Input                 | `droid tap X Y`, `droid tap --text REGEX`, `droid key BACK`, `droid type TEXT`    | `adb shell input tap`, `keyevent`, `text`, `swipe`                                   |
 | Inspect an app        | `droid app PKG`: version, SDK levels, ABI, installer, flags, users, APKs, storage | `dumpsys package PKG`, `pm path --user 0 PKG`, `ls -ld` on its folders               |
