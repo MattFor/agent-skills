@@ -8,7 +8,7 @@ Agent skills for UI verification, releases, dependency updates, disk cleanup, lo
 ## Features
 
 | Skill                                                      | What it does                                                                                                                                                                                                    |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`android-device`](skills/android-device/SKILL.md)         | Works on an Android phone or emulator over adb: installs, app data and saves, screenshots and input, crash logs, frame rate, wireless debugging, re-signing an APK, and the traps of each.                      |
 | [`dependency-updates`](skills/dependency-updates/SKILL.md) | Lists Dependabot and Renovate pull requests across repos, merges the green ones, fixes or reports the failing ones.                                                                                             |
 | [`disk-cleanup`](skills/disk-cleanup/SKILL.md)             | Frees disk space safely: measures, separates regenerable build output and caches from user data, deletes only what regenerates or what you approve.                                                             |
