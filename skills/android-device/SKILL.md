@@ -48,12 +48,12 @@ Each line gives the trap, then the check that shows it.
 - A file that the app made with its own group (not `ext_data_rw`) is closed to adb and to USB file transfer. Check: `ls` of that folder says "Permission denied".
 - Write a save by overwriting the file in place (`cat new > old`). A file that adb creates belongs to `shell`, and the app cannot open it. Check: the owner in `ls -l` afterwards.
 - `am force-stop` the app before you write its files: a running game writes its own copy back.
-- A push into `Android/obb` can report success and write nothing (Android 11). Check: the size of the file on the device. `droid install --obb` does this.
+- A push into `Android/obb` can report success and write nothing (Android 11). Check: the size of the file on the device. `droid install --obb` does this. On Android 17 the push worked, and the system gave the file to the app at its first start.
 
 ### Private data
 
 - `run-as PKG` needs a debuggable build and reaches `/data/data/PKG` only. It cannot see `/sdcard` (checked on Android 11).
-- `adb backup -noapk PKG` reaches the app's external files when the build is debuggable and `allowBackup` is not false. The user confirms it on the device. The file is a 24-byte header, then a zlib stream of a tar. Check: list the tar; on a new Android release, check that `/system/bin/bu` exists.
+- `adb backup -noapk PKG` reaches the app's external files when the build is debuggable and `allowBackup` is not false. The user confirms it on the device. The file is a 24-byte header, then a zlib stream of a tar. Checked on Android 11 and 17. Check: list the tar; on a new Android release, check that `/system/bin/bu` exists.
 
 ### Patching and re-signing an APK
 
@@ -77,7 +77,7 @@ Each line gives the trap, then the check that shows it.
 
 ### The user's device
 
-- Never accept terms, unlock the device, or tap a permission or backup dialog for the user. Say what to tap and wait.
+- Never accept terms or unlock the device for the user. Tap a permission or backup dialog only on their word. Otherwise say what to tap and wait.
 
 ## 4. Report
 

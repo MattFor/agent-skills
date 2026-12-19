@@ -7,16 +7,17 @@ Agent skills for UI verification, releases, dependency updates, disk cleanup, lo
 
 ## Features
 
-| Skill                                                      | What it does                                                                                                                                                                                        |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`android-device`](skills/android-device/SKILL.md)         | Works on an Android phone or emulator over adb: installs, app data and saves, screenshots and input, crash logs, frame rate, wireless debugging, re-signing an APK, and the traps of each.          |
-| [`dependency-updates`](skills/dependency-updates/SKILL.md) | Lists Dependabot and Renovate pull requests across repos, merges the green ones, fixes or reports the failing ones.                                                                                 |
-| [`disk-cleanup`](skills/disk-cleanup/SKILL.md)             | Frees disk space safely: measures, separates regenerable build output and caches from user data, deletes only what regenerates or what you approve.                                                 |
-| [`logo-design`](skills/logo-design/SKILL.md)               | Brief to production files: concepts, clean geometric SVG, testing at 16 px and in one colour, presentation boards, export variants, and a searchable library of 1,400+ classified real-world logos. |
-| [`orchestrator`](skills/orchestrator/SKILL.md)             | Hands the work to other coding agents on the machine (Codex, Cursor, Copilot, Antigravity, Vibe, local Ollama models, headless Claude Code), then verifies what they did.                           |
-| [`release`](skills/release/SKILL.md)                       | Cuts a release: SemVer bump, a changelog entry written for users, version files, tag, CI publishing, and a check of the release page and registry.                                                  |
-| [`tracker`](skills/tracker/SKILL.md)                       | Reads and updates a [simple-project-tracker](https://github.com/MattFor/simple-project-tracker) project list and todo list.                                                                         |
-| [`verify-ui`](skills/verify-ui/SKILL.md)                   | Verifies visible changes by looking at them: screenshots of web pages, desktop apps and terminal UIs across sizes and themes, before/after diffs, console errors.                                   |
+| Skill                                                      | What it does                                                                                                                                                                                                    |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`android-device`](skills/android-device/SKILL.md)         | Works on an Android phone or emulator over adb: installs, app data and saves, screenshots and input, crash logs, frame rate, wireless debugging, re-signing an APK, and the traps of each.                      |
+| [`dependency-updates`](skills/dependency-updates/SKILL.md) | Lists Dependabot and Renovate pull requests across repos, merges the green ones, fixes or reports the failing ones.                                                                                             |
+| [`disk-cleanup`](skills/disk-cleanup/SKILL.md)             | Frees disk space safely: measures, separates regenerable build output and caches from user data, deletes only what regenerates or what you approve.                                                             |
+| [`logo-design`](skills/logo-design/SKILL.md)               | Brief to production files: concepts, clean geometric SVG, testing at 16 px and in one colour, presentation boards, export variants, and a searchable library of 1,400+ classified real-world logos.             |
+| [`orchestrator`](skills/orchestrator/SKILL.md)             | Hands the work to other coding agents on the machine (Codex, Cursor, Copilot, Antigravity, Vibe, local Ollama models, headless Claude Code), then verifies what they did.                                       |
+| [`release`](skills/release/SKILL.md)                       | Cuts a release: SemVer bump, a changelog entry written for users, version files, tag, CI publishing, and a check of the release page and registry.                                                              |
+| [`tracker`](skills/tracker/SKILL.md)                       | Reads and updates a [simple-project-tracker](https://github.com/MattFor/simple-project-tracker) project list and todo list.                                                                                     |
+| [`verify-ui`](skills/verify-ui/SKILL.md)                   | Verifies visible changes by looking at them: screenshots of web pages, desktop apps and terminal UIs across sizes and themes, before/after diffs, console errors.                                               |
+| [`wine-sandbox`](skills/wine-sandbox/SKILL.md)             | Runs a Windows program from an unverified source under Wine: vets the download, jails it with no network and no path into the home folder, fixes fullscreen on several monitors, tests it on a private display. |
 
 Each skill is a plain [`SKILL.md`](https://agentskills.io) folder, so any agent that reads skills can use it. The
 scripts are dependency-free Python 3 and POSIX shell. `android-device`, `verify-ui`, `disk-cleanup`, `release` and
@@ -31,6 +32,7 @@ commands otherwise.
 - `dependency-updates`: the GitHub CLI (`gh`), logged in.
 - `android-device`: adb from the Android platform-tools.
 - `verify-ui`, `disk-cleanup`, `release`: nothing beyond the tools of the project at hand; ImageMagick for image comparison.
+- `wine-sandbox`: Wine and firejail; gamescope for fullscreen on several monitors.
 
 ## Install
 
