@@ -55,6 +55,7 @@ Each line gives the trap, then the check that shows it.
 
 - `run-as PKG` needs a debuggable build and reaches `/data/data/PKG` only. It cannot see `/sdcard` (checked on Android 11).
 - `adb backup -noapk PKG` reaches the app's external files when the build is debuggable and `allowBackup` is not false. The user confirms it on the device. The file is a 24-byte header, then a zlib stream of a tar. Checked on Android 11 and 17. Check: list the tar; on a new Android release, check that `/system/bin/bu` exists.
+- `adb backup` skips an app in the stopped state (after `am force-stop`) and writes a 47-byte archive. Start the app and leave it with Home first.
 
 ### Patching and re-signing an APK
 
@@ -76,7 +77,15 @@ Each line gives the trap, then the check that shows it.
 
 - Measure before you promise a rate. A game can fix its own simulation step, whatever the display mode. Check: `droid fps PKG` against the display's refresh rate.
 
+### Touch offset in an old full-screen game
+
+- Android keeps a full-screen window below a display cutout unless the app sets a cutout mode. A game that draws at the size of the whole display is then squeezed into the window, and a touch lands off its target.
+- Check: `dumpsys window windows` gives the window frame; in `dumpsys SurfaceFlinger`, the layer's source size differs from its display frame.
+- Fix: set `layoutInDisplayCutoutMode` to `shortEdges` for the game window. A small `Application` class in an added `classes2.dex`, named in the manifest, does it without a change to the game's code.
+
 ### The user's device
+
+- A changed volume, a new foreground app or a lost USB link means the user holds the device. Stop sending taps and keys then; installs and reads can go on.
 
 - Never accept terms or unlock the device for the user. Tap a permission or backup dialog only on their word. Otherwise say what to tap and wait.
 
