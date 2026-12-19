@@ -19,7 +19,7 @@ human designer with a sketchbook. SKILL.md gives the short version; read this fo
 ## 1. Stage map
 
 | Stage                       | Output                                                    | Gate                                        |
-| --------------------------- | --------------------------------------------------------- | ------------------------------------------- |
+|-----------------------------|-----------------------------------------------------------|---------------------------------------------|
 | Collaboration / discovery   | Brief, criteria, schedule, decision-maker                 | Brief agreed                                |
 | Concepting                  | Word map, 6–10 one-sentence concepts                      | Concepts are distinct and on-brief          |
 | Exploration                 | Many rough forms per concept                              | 2–4 directions worth developing             |

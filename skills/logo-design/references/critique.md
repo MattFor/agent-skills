@@ -17,7 +17,7 @@ before a redesign. Be specific, kind and useful: name what works, what doesn't, 
 ## Scorecard
 
 | Dimension        | Question                                                                       | Score (1–5) | Evidence |
-| ---------------- | ------------------------------------------------------------------------------ | ----------- | -------- |
+|------------------|--------------------------------------------------------------------------------|-------------|----------|
 | Idea             | Is there one clear, relevant idea? Can it be said in a sentence?               |             |          |
 | Simplicity       | Is anything unnecessary? Does it survive 16 px and a squint?                   |             |          |
 | Distinction      | Does it stand apart from competitors and famous marks?                         |             |          |
@@ -35,7 +35,7 @@ outweighs a high total.
 ## Common diagnoses and fixes
 
 | Symptom                            | Likely cause                                             | Fix                                                                                |
-| ---------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+|------------------------------------|----------------------------------------------------------|------------------------------------------------------------------------------------|
 | Turns to mush at small sizes       | Too many elements, thin lines, small gaps                | Remove details, thicken strokes, open gaps; make a small-size version              |
 | Looks generic / like a template    | Stock typeface, cliché symbol (globe, swoosh, lightbulb) | Customise letters, find an ownable twist, derive the idea from the name or promise |
 | Looks dated                        | Effects (gradients, bevels, shadows), trendy fonts       | Flatten, simplify, choose a more timeless type direction                           |

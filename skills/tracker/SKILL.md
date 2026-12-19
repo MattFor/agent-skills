@@ -10,7 +10,7 @@ description: Read and update the user's project tracker and todo list through th
 ## Look
 
 | Want                  | Command                                                                                                                                              |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+|-----------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
 | All projects          | `tracker list all` (bare `tracker` and every `list` apply `display.filter`, which hides some statuses; `tracker settings get filter` shows which)    |
 | Search projects       | `tracker list <search>` · by status: `tracker <status>` (e.g. `tracker stable`), since `tracker list s:<status>` finds nothing for a filtered status |
 | One project in detail | `tracker <project> check`                                                                                                                            |
@@ -24,7 +24,7 @@ description: Read and update the user's project tracker and todo list through th
 ## Change
 
 | Want                       | Command                                                                                                                  |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+|----------------------------|--------------------------------------------------------------------------------------------------------------------------|
 | Add a todo                 | `tracker todo add <what to do>` · with fields: `tracker todo add <name> s <status> n <note>`                             |
 | Finish / reopen            | `tracker todo <n> done` · `tracker todo <n> reopen`                                                                      |
 | Note on a todo             | `tracker todo <n> note <text>` (`@project` links a project)                                                              |

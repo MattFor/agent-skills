@@ -162,7 +162,7 @@ Get more: `python3 scripts/search_library.py --exemplary --type <type>` (141 fil
 Each record in `catalog.json`:
 
 | Field                                                                                           | Meaning                                                                                   |
-| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+|-------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
 | `file`, `brand`, `variant` (`main`/`icon`), `pair`                                              | identity of the file and its counterpart                                                  |
 | `width`, `height`, `aspect`, `aspect_class`                                                     | canvas proportions                                                                        |
 | `bytes`, `shapes`, `anchors`                                                                    | size and complexity                                                                       |

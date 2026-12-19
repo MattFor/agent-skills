@@ -16,14 +16,14 @@ of the symbol's dot / the cap height of the wordmark>. The zone scales with the 
 ## 3. Minimum size
 
 | Version    | Screen                        | Print             |
-| ---------- | ----------------------------- | ----------------- |
+|------------|-------------------------------|-------------------|
 | Horizontal | <e.g. 96 px wide>             | <e.g. 25 mm wide> |
 | Symbol     | <16 px> (use `-favicon` file) | <6 mm>            |
 
 ## 4. Colour
 
 | Name      | HEX | RGB | CMYK | Pantone |
-| --------- | --- | --- | ---- | ------- |
+|-----------|-----|-----|------|---------|
 | <Primary> | #…  | …   | …    | …       |
 | <Neutral> | #…  | …   | …    | …       |
 

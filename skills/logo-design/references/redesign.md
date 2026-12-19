@@ -22,7 +22,7 @@ If the user is only _thinking_ about change, that alone justifies exploring opti
 ## 2. Evolution vs. revolution
 
 |              | Evolution (refresh)                                                                          | Revolution (rebrand)                                       |
-| ------------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+|--------------|----------------------------------------------------------------------------------------------|------------------------------------------------------------|
 | When         | Equity is strong; problems are technical or stylistic                                        | The business or its perception must change fundamentally   |
 | What changes | Proportions, weight, curves, spacing, colour tuning, simplification, cleaner digital version | Concept, name treatment, possibly colour and symbol        |
 | Risk         | Low — recognition carries over                                                               | High — must rebuild recognition; plan launch & explanation |

@@ -10,7 +10,7 @@ Code that compiles can still look broken. A change counts as verified only once 
 ## 1. Pick the surface
 
 | Surface           | With [agent-tools](https://github.com/MattFor/agent-tools)                                              | Without                                                                           |
-| ----------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+|-------------------|---------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
 | Web page          | `webshot URL out.png [--size WxH] [--mobile] [--dark] [--full] [--click CSS] [--wait-for CSS]`          | Playwright, or `chrome-headless-shell --screenshot=out.png --window-size=W,H URL` |
 | Desktop GUI (X11) | `eval "$(xlab up 1280x800)"`, start the app, `xlab win PAT`, `xlab input …`, `xlab shot -w PAT out.png` | `Xvfb :99` + a window manager, `xdotool`, `import -window ID out.png`             |
 | Terminal UI       | `tui start NAME -- CMD`, `tui keys NAME …`, `tui screen NAME`                                           | `tmux -L test new -d -x 120 -y 40 CMD`, `send-keys`, `capture-pane -p`            |

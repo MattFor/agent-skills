@@ -32,7 +32,7 @@ Legibility varies with case: some typefaces read better in upper and lower case,
 ## 2. Classification and what each voice says
 
 | Class                          | Character                              | Typical voice                               |
-| ------------------------------ | -------------------------------------- | ------------------------------------------- |
+|--------------------------------|----------------------------------------|---------------------------------------------|
 | Humanist / Venetian serif      | calligraphic stress, low contrast      | literary, traditional, warm                 |
 | Old-style serif                | moderate contrast, diagonal stress     | classic, trustworthy, bookish               |
 | Transitional serif             | sharper, more vertical stress          | refined, institutional                      |

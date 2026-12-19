@@ -166,7 +166,7 @@ These are starting points; refine proportions and add the concept's twist.
 ## 9. What to avoid in a master file
 
 | Avoid                           | Why                                   | Instead                                                                                                  |
-| ------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+|---------------------------------|---------------------------------------|----------------------------------------------------------------------------------------------------------|
 | `<text>`                        | font dependence                       | outlined paths                                                                                           |
 | `<image>` / embedded PNG        | not vector, blurry                    | vector paths                                                                                             |
 | `filter` (blur, shadow, glow)   | inconsistent rendering, not printable | flat shapes; simulate shadow with a darker shape                                                         |

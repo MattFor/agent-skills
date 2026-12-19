@@ -14,7 +14,7 @@ Reply in the user's language. Keep the process visible but light: short explanat
 ## Pick the mode
 
 | The user wants…                                 | Mode                                  | Start with                                   |
-| ----------------------------------------------- | ------------------------------------- | -------------------------------------------- |
+|-------------------------------------------------|---------------------------------------|----------------------------------------------|
 | A new logo                                      | **Design** (full or fast track below) | Phase 1                                      |
 | Feedback on a logo                              | **Critique**                          | `references/critique.md`                     |
 | To modernise/replace a logo                     | **Redesign**                          | `references/redesign.md`, then Design phases |
@@ -42,7 +42,7 @@ that is `${CLAUDE_SKILL_DIR}/scripts/`; in other agents, use the folder this ski
 On Windows, `python3` is often the Microsoft Store stub; use `python` (or `py -3`) in every command instead.
 
 | Script                  | Use it to                                                                                                                                                                                                                                                                                                 |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `concept_sheet.py`      | One-image concept overview (large mark, lockup, true 64/32/16 px sizes, name, one-line idea, recommendation) — what you show at the checkpoint                                                                                                                                                            |
 | `search_library.py`     | Find reference logos by `--type`, `--technique`, `--geometry`, `--subject`, `--industry`, `--color`, `--mood`…; `--summary` shows a category's conventions; `--format paths` gives files to read                                                                                                          |
 | `svg_audit.py`          | Check an SVG: live text, rasters, filters, colour count, gradients, strokes, near-miss angles, tiny details, centring, complexity vs. the library                                                                                                                                                         |
@@ -218,7 +218,7 @@ Keep it short: the image does the work. Don't attach variants, boards or icon se
 ## Reference map
 
 | Read                                  | When                                                                                |
-| ------------------------------------- | ----------------------------------------------------------------------------------- |
+|---------------------------------------|-------------------------------------------------------------------------------------|
 | `references/principles.md`            | Justifying decisions, resolving debates, deep critique                              |
 | `references/discovery-brief.md`       | Questions, brief template, word mapping                                             |
 | `references/mark-types.md`            | Choosing the type of mark; pros/cons; decision guide                                |

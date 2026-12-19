@@ -218,7 +218,7 @@ Design implication: get the silhouette and the colour decision right first; ever
 ## 8. Tensions to manage
 
 | Tension                   | Guidance                                                                                                    |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+|---------------------------|-------------------------------------------------------------------------------------------------------------|
 | Simple ↔ interesting      | Reduce until the idea is clear, then make sure one detail is ownable.                                       |
 | Relevant ↔ literal        | Evoke the attitude; don't depict the product.                                                               |
 | Distinct ↔ appropriate    | Break category conventions where they blur together, keep the cues that signal the right world.             |

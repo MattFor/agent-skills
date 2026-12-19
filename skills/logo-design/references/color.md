@@ -32,7 +32,7 @@ the concept is chosen.
 Common Western associations — useful as a starting vocabulary, never as a rule:
 
 | Colour        | Frequently associated with                                       | Watch out for                                                   |
-| ------------- | ---------------------------------------------------------------- | --------------------------------------------------------------- |
+|---------------|------------------------------------------------------------------|-----------------------------------------------------------------|
 | Red           | energy, passion, boldness, urgency, appetite, leadership         | danger, debt/loss (finance), aggression                         |
 | Orange        | friendliness, enthusiasm, playfulness, affordability, confidence | cheapness if overused; low contrast on white                    |
 | Yellow        | optimism, warmth, attention, originality, cheer                  | illegible on white; caution/warning                             |

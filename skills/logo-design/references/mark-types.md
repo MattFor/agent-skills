@@ -24,7 +24,7 @@ strengths, costs and failure modes. Library examples can be pulled with
 ## 1. Overview table
 
 | Type                  | What it is                        | Best when                                                                   | Watch out for                                               |
-| --------------------- | --------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------- |
+|-----------------------|-----------------------------------|-----------------------------------------------------------------------------|-------------------------------------------------------------|
 | Wordmark              | Name set in distinctive type only | Name is short, distinctive, new (needs to be learned); limited media budget | Generic if type is stock; long names shrink badly           |
 | Lettermark / monogram | 2+ initials combined              | Long or hard-to-say names; heritage/fashion/institutions                    | Woven initials carry little meaning; needs lots of exposure |
 | Letterform            | One initial as a symbol           | App icons, tech, finance; need a compact avatar                             | Many brands share the same letter; needs a twist            |
