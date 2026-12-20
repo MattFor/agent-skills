@@ -211,7 +211,7 @@ def audit(path, bg=None):
 				"Check every point earns its place.",
 			)
 	# near-miss angles
-	if size:
+	if size and vb:
 		near = []
 		for ang, length, a, _ in geo["lines"]:
 			if length < size * 0.04:

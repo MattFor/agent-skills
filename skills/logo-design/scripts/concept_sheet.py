@@ -36,6 +36,8 @@ def embed(path, key, x, y, w, h):
 	raw = re.sub(r"url\(#([^)]+)\)", lambda m: f"url(#{key}-{m.group(1)})", raw)
 	raw = re.sub(r'(xlink:href|href)="#([^"]+)"', lambda m: f'{m.group(1)}="#{key}-{m.group(2)}"', raw)
 	m = re.search(r"<svg\b[^>]*>", raw)
+	if not m:
+		raise SystemExit(f"{path}: no <svg> element")
 	tag = m.group(0)
 	root_vb = svglib.view_box(svglib.load_svg(path)[1])
 	vb = f' viewBox="{root_vb[0]:g} {root_vb[1]:g} {root_vb[2]:g} {root_vb[3]:g}"' if root_vb else ""

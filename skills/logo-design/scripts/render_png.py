@@ -107,7 +107,7 @@ def find_chrome():
 def available_backends():
 	out = []
 	try:
-		import cairosvg  # noqa: F401
+		import cairosvg  # noqa: F401  # pyright: ignore[reportMissingImports]
 
 		out.append("cairosvg")
 	except Exception:
@@ -348,8 +348,10 @@ def write_ico(png_paths, ico_path):
 	for p in png_paths:
 		with open(p, "rb") as fh:
 			blobs.append(fh.read())
-		w, h = png_size(p)
-		entries.append((w, h))
+		size = png_size(p)
+		if size is None:
+			raise SystemExit(f"{p}: not a PNG file")
+		entries.append(size)
 	offset = 6 + 16 * len(blobs)
 	header = struct.pack("<HHH", 0, 1, len(blobs))
 	dirs = b""

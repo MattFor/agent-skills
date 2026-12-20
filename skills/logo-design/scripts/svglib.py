@@ -16,8 +16,9 @@ import xml.etree.ElementTree as ET
 def _use_utf8_console():
 	# Windows consoles default to cp1252, which cannot print the reports' arrows and symbols.
 	for stream in (sys.stdout, sys.stderr):
-		if hasattr(stream, "reconfigure"):
-			stream.reconfigure(encoding="utf-8", errors="replace")
+		reconfigure = getattr(stream, "reconfigure", None)
+		if reconfigure:
+			reconfigure(encoding="utf-8", errors="replace")
 
 
 _use_utf8_console()

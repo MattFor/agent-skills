@@ -20,3 +20,8 @@ indent_size = 2
 [*.md]
 trim_trailing_whitespace = false
 
+
+# shfmt reads these; CI runs the same as shfmt -i 4 -ci -bn.
+[{*.sh,*.bash,delegate}]
+switch_case_indent = true
+binary_next_line = true

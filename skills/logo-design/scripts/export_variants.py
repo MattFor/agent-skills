@@ -82,7 +82,9 @@ def square_wrap(raw, root, padding=0.1, bg=None, radius=0.0, fg=None, symbol_sca
 	"""Centre the artwork's real bounding box on a 256×256 canvas (optionally on a rounded tile)."""
 	vb = svglib.view_box(root)
 	geo = svglib.document_geometry(root)
-	bb = geo["bbox"] or (vb[0], vb[1], vb[0] + vb[2], vb[1] + vb[3])
+	bb = geo["bbox"] or (vb and (vb[0], vb[1], vb[0] + vb[2], vb[1] + vb[3]))
+	if not bb:
+		raise SystemExit("the SVG has no drawable content, viewBox or width and height")
 	w, h = bb[2] - bb[0], bb[3] - bb[1]
 	side = max(w, h)
 	canvas = 256.0
