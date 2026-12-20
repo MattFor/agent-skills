@@ -1,6 +1,6 @@
 ---
 name: wine-sandbox
-description: 'Install and run a Windows program from an unverified source under Wine on Linux without trusting it: vet the download, give it a prefix with no path into the home folder, jail it with no network, make fullscreen work on several monitors, test it on a private display, write a launcher. Use for "install this Windows game on Linux", "run this exe", "is this release safe to run", and for community PC ports of mobile or console games.'
+description: 'Use for "install this Windows game on Linux", "run this exe", "is this release safe to run", and community PC ports of mobile or console games. Runs a Windows program from an unverified source under Wine without trusting it: vets the download, a prefix with no path into the home folder, a jail with no network, fullscreen on several monitors, tests on a private display, a launcher.'
 ---
 
 # Wine sandbox
@@ -56,7 +56,7 @@ On NVIDIA set `ENABLE_GAMESCOPE_WSI=0`; gamescope crashes without it. Keep a win
 
 ## 6. Launcher
 
-One script: no argument lists the installed games, a name starts one, `-w` opens a window, `-h` prints the usage. No absolute home paths. Add a `.desktop` entry and an icon cut from the exe (`wrestool`, `icotool`).
+One script: no argument lists the installed games, a name starts one, `-w` opens a window, `-h` prints the usage. No absolute home paths. Add a `.desktop` entry and an icon cut from the exe (`wrestool`, `icotool`): put it in `~/.local/share/icons/hicolor/SIZE/apps/` at 48, 128 and 256 px, then run `gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor`, or menus keep the old icon.
 
 ## Report
 

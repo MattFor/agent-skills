@@ -9,6 +9,8 @@ description: 'Cut a software release: pick the SemVer bump, write the user-facin
 
 On the default branch, up to date with its remote, clean tree, and CI green on the current commit (`waitfor ci` from [agent-tools](https://github.com/MattFor/agent-tools), or `gh run list -L 3`). A red or running CI stops the release here.
 
+Before tagging, run locally every check that only CI runs (clang-tidy, a platform job, a registry dry run): a tag on a commit that later fails CI cannot be moved. Registries check more than their dry runs do: crates.io allows at most five keywords of at most 20 characters each.
+
 ## 2. Collect what changed
 
 `git log --oneline vLAST..HEAD` and the merged pull requests since the last tag. Read the last two changelog entries for tone and grouping.
@@ -23,7 +25,7 @@ SemVer: a breaking change for users bumps major (minor before 1.0), new capabili
 
 ## 5. Bump, commit, tag, push
 
-If the repo has a release command (`release`, `scripts/release`, `make release`, `cargo release`, `npm version`), use it. Otherwise bump the version in every file that holds it (`pyproject.toml`, `Cargo.toml` and `Cargo.lock`, `package.json`, `CMakeLists.txt`, anything else the repo's CI checks), rename `## [Unreleased]` to the new version with the date in the format earlier entries use, commit `<Name> vX.Y.Z` (the README H1 in Title Case, e.g. `IBus Mozc System v1.3.0`; never `Release vX.Y.Z`), create tag `vX.Y.Z`, push the branch and the tag to every push remote.
+If the repo has a release command (`release`, `scripts/release`, `make release`, `cargo release`, `npm version`), use it. Otherwise bump the version in every file that holds it (`pyproject.toml`, `Cargo.toml` and `Cargo.lock` (run `cargo update -w` so the lock file agrees), `package.json`, `CMakeLists.txt`, anything else the repo's CI checks), rename `## [Unreleased]` to the new version with the date in the format earlier entries use, commit `<Name> vX.Y.Z` (the README H1 in Title Case, e.g. `IBus Mozc System v1.3.0`; never `Release vX.Y.Z`), create tag `vX.Y.Z`, push the branch and the tag to every push remote.
 
 A tag is never moved or force-pushed; a broken release gets a new patch.
 

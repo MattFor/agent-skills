@@ -1,6 +1,6 @@
 ---
 name: android-device
-description: 'Work on an Android phone or emulator over adb: install or sideload an app, read or move app data and saves, take screenshots and send input, read logs and crashes, measure frame rate, set up wireless debugging, patch and re-sign an APK, run an ARM app in an emulator. Use when a task names a phone, an APK, an OBB, adb or an Android emulator.'
+description: 'Use when a task names an Android phone, an APK, an OBB, adb or an Android emulator. Covers installing or sideloading apps, app data and saves, screenshots and input, logs and crashes, frame rate, wireless debugging, patching and re-signing an APK, and ARM apps in an emulator.'
 ---
 
 # Android device
@@ -62,7 +62,7 @@ Each line gives the trap, then the check that shows it.
 - A build with another signature installs only after an uninstall, and the uninstall deletes the app's data. Tell the user first. Get the save out before, when a route exists.
 - Keep one keystore for each app: an update must carry the same signature.
 - A manifest flag changes in the binary XML without apktool. The system finds an attribute by its resource id in the resource map, and the attributes of an element stay sorted by that id. Check: `aapt2 dump xmltree APK --file AndroidManifest.xml`, `aapt2 dump badging APK`.
-- Order: copy every entry with its compression (a stored `resources.arsc` stays stored), `zipalign -p 4`, then `apksigner sign`. Check: `apksigner verify`.
+- Order: copy every entry with its compression (a stored `resources.arsc` stays stored), `zipalign -p 4`, then `apksigner sign`. Check: `apksigner verify`. Both tools are in `$ANDROID_HOME/build-tools/VERSION/`, which is not on PATH.
 - Before you patch a native library by offset, compare its hash and the bytes at the offset with the build that you analysed. Refuse any other build.
 - A patch that only static analysis supports is untested. Say so until it has run on a device.
 
@@ -76,6 +76,7 @@ Each line gives the trap, then the check that shows it.
 ### Frame rate
 
 - Measure before you promise a rate. A game can fix its own simulation step, whatever the display mode. Check: `droid fps PKG` against the display's refresh rate.
+- A `screenrecord` video has a variable frame rate on a 90000/1 time base. An ffmpeg run that re-times it can fill memory and freeze the machine: give `-fps_mode passthrough` and a `-t` limit, or count frames with `droid fps` instead.
 
 ### Touch offset in an old full-screen game
 
