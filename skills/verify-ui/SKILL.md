@@ -1,6 +1,6 @@
 ---
 name: verify-ui
-description: 'Verify a visible change by looking at it: screenshots of web pages, desktop GUI apps and terminal UIs at the sizes and themes that matter, before/after comparison, console errors. Use after changing anything a user sees, for a reported visual bug, or "check how it looks", "take a screenshot".'
+description: 'Use after changing anything a user sees, for a reported visual bug, or for "check how it looks" and "take a screenshot". Verifies the change by looking at it: screenshots of web pages, desktop GUI apps and terminal UIs at the sizes and themes that matter, a before/after comparison, console errors.'
 ---
 
 # Verify UI

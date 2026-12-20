@@ -1,6 +1,6 @@
 ---
 name: disk-cleanup
-description: 'Free disk space safely: measure what is big, sort it into regenerable (build output, caches, virtual environments, trash) and user data, delete what regenerates, ask before touching anything else, report what was reclaimed. Use for "clean up", "free space", "disk is full", "remove old builds/backups".'
+description: 'Use for "clean up", "free space", "disk is full" or "remove old builds/backups". Measures what is big, deletes only what regenerates (build output, caches, virtual environments, trash), asks before touching anything else, and reports what was reclaimed.'
 ---
 
 # Disk cleanup
