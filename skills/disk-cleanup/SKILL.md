@@ -1,6 +1,6 @@
 ---
 name: disk-cleanup
-description: 'Use for "clean up", "free space", "disk is full" or "remove old builds/backups". Measures what is big, deletes only what regenerates (build output, caches, virtual environments, trash), asks before touching anything else, and reports what was reclaimed.'
+description: 'Use for "clean up", "free space", "disk is full" or "remove old builds/backups". Measures what is big, deletes only what regenerates (build output, caches, virtual environments), asks before touching anything else, and reports what was reclaimed.'
 ---
 
 # Disk cleanup
@@ -13,8 +13,8 @@ Deleting is the one step that cannot be undone, so every deletion is either rege
 
 ## 2. Classify
 
-- **Regenerable**: build output (`target/`, `node_modules/`, `dist/`, `build/`), virtual environments, language caches (`__pycache__`, `.ruff_cache`, `~/.cache/*`, package-manager caches), trash, dangling container images. Regenerates with one command.
-- **Redundant**: old backups, duplicate downloads, rotated logs, superseded installers. Usually safe, but someone made them on purpose.
+- **Regenerable**: build output (`target/`, `node_modules/`, `dist/`, `build/`), virtual environments, language and package-manager caches you can name (`__pycache__`, `.ruff_cache`, `~/.cache/pip`), dangling container images. Regenerates with one command. `~/.cache` as a whole does not: it also holds downloaded models, browser runtimes and state that programs keep there.
+- **Redundant**: trash (deleted, but still the only copy), old backups, duplicate downloads, rotated logs, superseded installers. Usually safe, but someone made them on purpose.
 - **User data**: everything else, including anything you cannot place.
 
 ## 3. Check before deleting

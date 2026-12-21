@@ -3,7 +3,7 @@
 [![CI](https://github.com/MattFor/agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/MattFor/agent-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Agent skills for UI verification, releases, dependency updates, disk cleanup, logo design, orchestrating other coding agents and a CLI project tracker.
+Agent skills for UI verification, Android devices, Windows programs in a Wine sandbox, releases, dependency updates, disk cleanup, logo design, orchestrating other coding agents and a CLI project tracker.
 
 ## Features
 

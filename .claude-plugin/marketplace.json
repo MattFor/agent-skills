@@ -1,6 +1,6 @@
 {
   "name": "mattfor",
-  "description": "Agent skills for UI verification, releases, dependency updates, disk cleanup, logo design, orchestrating other coding agents and a CLI project tracker.",
+  "description": "Agent skills for UI verification, Android devices, Windows programs in a Wine sandbox, releases, dependency updates, disk cleanup, logo design, orchestrating other coding agents and a CLI project tracker.",
   "owner": {
     "name": "MattFor"
   },
@@ -8,7 +8,7 @@
     {
       "name": "agent-skills",
       "source": "./",
-      "description": "Agent skills for UI verification, releases, dependency updates, disk cleanup, logo design, orchestrating other coding agents and a CLI project tracker."
+      "description": "Agent skills for UI verification, Android devices, Windows programs in a Wine sandbox, releases, dependency updates, disk cleanup, logo design, orchestrating other coding agents and a CLI project tracker."
     }
   ]
 }

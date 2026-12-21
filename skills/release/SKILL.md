@@ -5,6 +5,8 @@ description: 'Cut a software release: pick the SemVer bump, write the user-facin
 
 # Release
 
+Tag, push and publish only when the user asked for a release: "write the changelog" ends after step 4. When the repo has its own release document (`RELEASING.md`, a section in `CONTRIBUTING.md`), read it first; it wins over this page.
+
 ## 1. Preconditions
 
 On the default branch, up to date with its remote, clean tree, and CI green on the current commit (`waitfor ci` from [agent-tools](https://github.com/MattFor/agent-tools), or `gh run list -L 3`). A red or running CI stops the release here.
@@ -34,7 +36,7 @@ A tag is never moved or force-pushed; a broken release gets a new patch.
 With a release workflow, CI publishes: wait for it. Without one, create the release from the changelog section:
 
 ```sh
-awk -v v="## [X.Y.Z]" 'index($0, v) == 1 {p = 1; next} /^## \[/ {p = 0} p' CHANGELOG.md | gh release create vX.Y.Z --title vX.Y.Z --notes-file -
+awk '/^## \[/ {p = /^## \[X\.Y\.Z\]/; next} p' CHANGELOG.md | gh release create vX.Y.Z --title vX.Y.Z --notes-file -
 ```
 
 Done when the workflow is green, the release page shows the notes and every expected asset, and the registry lists the version (`pip index versions`, `npm view NAME version`, `cargo search NAME`, …).
