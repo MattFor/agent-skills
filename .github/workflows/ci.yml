@@ -38,8 +38,8 @@ jobs:
 
       - name: Shell
         run: |
-          shellcheck skills/orchestrator/scripts/delegate
-          shfmt -d -i 4 -ci -bn skills/orchestrator/scripts/delegate
+          shellcheck skills/orchestrator/scripts/delegate tests/delegate.sh
+          shfmt -d -i 4 -ci -bn skills/orchestrator/scripts/delegate tests/delegate.sh
 
       - name: Prettier
         run: npx --yes prettier@3.9.6 --check .
@@ -64,4 +64,6 @@ jobs:
           python svg_audit.py ../assets/library/svg/airbnb.svg
 
       - name: Delegate
-        run: sh skills/orchestrator/scripts/delegate list
+        run: |
+          sh skills/orchestrator/scripts/delegate list
+          sh tests/delegate.sh

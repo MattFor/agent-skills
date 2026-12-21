@@ -146,8 +146,14 @@ if [ -n "${DELEGATE_PANES:-}" ] && have tmux; then
     } || :
 fi
 cd "$dir"
-t="timeout ${DELEGATE_TIMEOUT:-1800}"
-rc=0
+rc=0 worker=''
+# In the background, so that a signal reaches the trap at once: it stops the worker, and the EXIT trap removes the key.
+run() {
+    { timeout "${DELEGATE_TIMEOUT:-1800}" "$@" <&3 3<&- & } 3<&0
+    worker=$!
+    wait "$worker"
+}
+trap '[ -z "$worker" ] || kill "$worker" 2>/dev/null || :; exit 143' HUP INT TERM
 # No sandbox, approvals or MCP tools (agy can't drop MCP tools per run); the orchestrator verifies afterwards.
 [ "$agent" = claude ] && find_key
 # Only claude gets an Anthropic key, and never through the environment its tools inherit.
@@ -159,29 +165,29 @@ case $agent in
         for s in $(mcp_names codex); do set -- "$@" -c "mcp_servers.$s.enabled=false"; done
         [ "$agent" = local ] && set -- "$@" --oss --local-provider ollama -m "${model:-${DELEGATE_LOCAL_MODEL:-qwen3.6:35b-a3b-coding}}"
         [ "$agent" = codex ] && [ -n "$model" ] && set -- "$@" -m "$model"
-        $t codex "$@" - <"$base.task" >"$base.log" 2>&1 || rc=$?
+        run codex "$@" - <"$base.task" >"$base.log" 2>&1 || rc=$?
         ;;
     cursor)
         # Grok has no per-run switch for its own servers: they start, but every MCP tool is denied.
         set -- -p --output-format text --force --trust --workspace "$dir" --deny 'mcp__*'
         [ -n "$model" ] && set -- "$@" --model "$model"
-        GROK_CLAUDE_MCPS_ENABLED=0 GROK_CURSOR_MCPS_ENABLED=0 $t cursor-agent "$@" "$(cat "$base.task")" >"$base.out" 2>"$base.log" || rc=$?
+        run env GROK_CLAUDE_MCPS_ENABLED=0 GROK_CURSOR_MCPS_ENABLED=0 cursor-agent "$@" -- "$(cat "$base.task")" >"$base.out" 2>"$base.log" || rc=$?
         ;;
     copilot)
         set -- -s --allow-all --disable-builtin-mcps
         for s in $(mcp_names copilot); do set -- "$@" --disable-mcp-server "$s"; done
         [ -n "$model" ] && set -- "$@" --model "$model"
-        $t copilot "$@" -p "$(cat "$base.task")" >"$base.out" 2>"$base.log" || rc=$?
+        run copilot "$@" -p "$(cat "$base.task")" >"$base.out" 2>"$base.log" || rc=$?
         ;;
     agy)
         set -- --dangerously-skip-permissions
         [ -n "$model" ] && set -- "$@" --model "$model"
-        $t agy "$@" -p "$(cat "$base.task")" >"$base.out" 2>"$base.log" </dev/null || rc=$?
+        run agy "$@" -p "$(cat "$base.task")" >"$base.out" 2>"$base.log" </dev/null || rc=$?
         ;;
     vibe)
         set -- --auto-approve --trust --workdir "$dir" --prompt-file "$base.task"
         [ -n "$model" ] && set -- "$@" --model "$model"
-        VIBE_ENABLE_MCP=false $t vibe "$@" >"$base.out" 2>"$base.log" </dev/null || rc=$?
+        run env VIBE_ENABLE_MCP=false vibe "$@" >"$base.out" 2>"$base.log" </dev/null || rc=$?
         ;;
     claude)
         # A key bills Console API credits instead of the plan. apiKeyHelper reads it from a private file: never argv or env.
@@ -194,22 +200,19 @@ case $agent in
             trap 'rm -f "$base.key"' EXIT
             (umask 077 && printf '%s' "$key" >"$base.key")
         fi
-        (
-            # CLAUDE_NOTIFY_OFF: lets a notification hook stay quiet for headless runs
-            export CLAUDE_NOTIFY_OFF=1 ENABLE_CLAUDEAI_MCP_SERVERS=false
-            unset CLAUDECODE
-            set -- claude -p --model "${model:-sonnet}" --dangerously-skip-permissions --strict-mcp-config
-            if [ -n "$key" ]; then
-                unset ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN
-                set -- "$@" --settings "{\"apiKeyHelper\": \"cat '$base.key'\"}"
-            fi
-            if have jq; then
-                # The event stream goes to the log, where a pane and `status` follow it.
-                exec $t "$@" --verbose --output-format stream-json >"$base.log" 2>&1
-            fi
-            exec $t "$@" >"$base.out" 2>"$base.log"
-        ) <"$base.task" || rc=$?
-        if have jq; then
+        # CLAUDE_NOTIFY_OFF: lets a notification hook stay quiet for headless runs
+        export CLAUDE_NOTIFY_OFF=1 ENABLE_CLAUDEAI_MCP_SERVERS=false
+        unset CLAUDECODE
+        set -- claude -p --model "${model:-sonnet}" --dangerously-skip-permissions --strict-mcp-config
+        if [ -n "$key" ]; then
+            unset ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN
+            set -- "$@" --settings "{\"apiKeyHelper\": \"cat '$base.key'\"}"
+        fi
+        if ! have jq; then
+            run "$@" <"$base.task" >"$base.out" 2>"$base.log" || rc=$?
+        else
+            # The event stream goes to the log, where a pane and `status` follow it.
+            run "$@" --verbose --output-format stream-json <"$base.task" >"$base.log" 2>&1 || rc=$?
             jq -rR 'fromjson? | select(.type == "result") | .result // empty' "$base.log" >"$base.out" || :
         fi
         ;;
