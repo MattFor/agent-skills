@@ -42,16 +42,27 @@ mcp_names() {
     fi
 }
 
+# What an agent says when its plan, quota or credit is used up.
+limit='RESOURCE_EXHAUSTED|(monthly|daily|weekly) quota|quota (exceeded|exhausted|reached)|usage limit|out of usage|requires a plan upgrade|credit balance is too low'
+
+# The limits an agent's last runs ran into, one line for each model.
+limits() {
+    for f in "$state/$1"-*.limit; do
+        [ ! -e "$f" ] || echo "         limit hit $(cat "$f")"
+    done
+}
+
 case ${1:-} in
     list)
-        have codex && echo "codex    $(codex --version 2>/dev/null)"
-        have cursor-agent && echo "cursor   $(cursor-agent status 2>&1 | grep -q "Logged in" && echo logged in || echo not logged in)"
-        have copilot && echo "copilot  $(copilot --version 2>/dev/null | head -1)"
-        have agy && echo "agy      Antigravity $(agy --version 2>/dev/null | head -1)"
-        have vibe && echo "vibe     $(vibe --version 2>/dev/null | head -1)"
+        have codex && echo "codex    $(codex --version 2>/dev/null)" && limits codex
+        have cursor-agent && echo "cursor   $(cursor-agent status 2>&1 | grep -q "Logged in" && echo logged in || echo not logged in)" && limits cursor
+        have copilot && echo "copilot  $(copilot --version 2>/dev/null | head -1)" && limits copilot
+        have agy && echo "agy      Antigravity $(agy --version 2>/dev/null | head -1)" && limits agy
+        have vibe && echo "vibe     $(vibe --version 2>/dev/null | head -1)" && limits vibe
         if have claude; then
             find_key
             echo "claude   $(claude --version 2>/dev/null), billed to: ${key_name:-the logged-in plan}"
+            limits claude
         fi
         if have codex && have ollama && ollama list >/dev/null 2>&1; then
             echo "local    ollama: $(ollama list | awk 'NR>1 && $1 !~ /embed/ {printf "%s ", $1}')"
@@ -225,7 +236,15 @@ echo "$rc" >>"$base.run"
 if [ ! -s "$base.out" ]; then
     if have jq; then jq -rR "$show" "$base.log"; else cat "$base.log"; fi >"$base.out"
 fi
+# `list` shows a limit until a run of the same agent and model succeeds.
+f=$state/$agent-$(printf %s "${model:-default}" | tr -c 'A-Za-z0-9._-' _).limit
+if [ "$rc" = 0 ]; then
+    rm -f "$f"
+elif m=$(tail -q -n 20 "$base.out" "$base.log" 2>/dev/null | grep -aEio ".{0,60}($limit).{0,60}" | tail -n 1) && [ -n "$m" ]; then
+    echo "$(date +'%d.%m %H:%M'), model ${model:-default}: $m" >"$f"
+fi
 # Capped so a chatty agent can't flood the orchestrator's context.
 tail -c "${DELEGATE_MAX_CHARS:-3000}" "$base.out"
+[ "$rc" != 124 ] || printf '\nstopped after %s s: DELEGATE_TIMEOUT=SECONDS gives a run longer\n' "${DELEGATE_TIMEOUT:-1800}"
 printf '\n[%s exit=%s log=%s.log]\n' "$agent" "$rc" "$base"
 exit "$rc"

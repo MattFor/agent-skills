@@ -1,6 +1,6 @@
 ---
 name: verify-ui
-description: 'Use after changing anything a user sees, for a reported visual bug, or for "check how it looks" and "take a screenshot". Verifies the change by looking at it: screenshots of web pages, desktop GUI apps and terminal UIs at the sizes and themes that matter, a before/after comparison, console errors.'
+description: 'Use after changing anything a user sees and before you say that UI work is done, for a reported visual bug, or for "it looks weird", "I can''t see the icon", "check how it looks" and "take a screenshot". Verifies the change by looking at it: screenshots of web pages, desktop GUI apps and terminal UIs at the sizes and themes that matter, a before/after comparison, console errors.'
 ---
 
 # Verify UI
@@ -23,7 +23,7 @@ When fixing or restyling something, capture the same views from the unchanged co
 
 ## 3. Capture the matrix
 
-Every view the change touches, at each size and theme the project supports:
+First list every view the change reaches: also the pages and windows that share its component, style or string. Then take each one at each size and theme the project supports:
 
 - Web: desktop 1440x900, phone (`--mobile`), dark mode if the site has one, `--full` for long pages, plus the state after the interaction you changed (`--click`, hover via `--eval`).
 - GUI: the main window and every dialog or panel you changed, at the default size and at a small one.

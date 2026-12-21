@@ -38,7 +38,9 @@ Models: leave `[model]` out to get the agent's default. Pass one only when
 `$D models <agent>` prints that name; a guessed name fails the run.
 
 An agent that fails with a quota, rate-limit or login error is out for this session. Move its
-task to another agent instead of retrying.
+task to another agent instead of retrying. `$D list` shows under each agent the limits that
+earlier runs hit, also in other sessions: start nothing on that agent and model until the
+limit has reset.
 
 Billing: for `claude`, the script takes the first of `ANTHROPIC_DELEGATE_API_KEY` and
 `ANTHROPIC_API_KEY` that it finds, in the environment and then in `~/.config/secrets/env`.
