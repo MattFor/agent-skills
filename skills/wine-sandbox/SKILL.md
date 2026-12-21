@@ -26,14 +26,25 @@ A program from a release page is somebody's unsigned build. Vetting lowers the o
 ## 3. Jail
 
 ```sh
-firejail --quiet --noprofile --net=none --private=GAMEROOT/home --private-tmp wine GAME.exe
+firejail --quiet --noprofile --net=none --private=GAMEROOT/home --private-tmp --caps.drop=all --nonewprivs --seccomp \
+    --dbus-user=none --dbus-system=none --rmenv=SSH_AUTH_SOCK \
+    --whitelist='${RUNUSER}/pulse' --whitelist='${RUNUSER}/pipewire-0' wine GAME.exe
 ```
 
 - `--net=none` leaves loopback only. Check inside the jail with `ip -br link`.
 - `--private=DIR` is a home of its own. `--private-tmp` hides other programs' sockets in `/tmp`.
 - A game folder inside the home folder: use `--whitelist=GAMEROOT` in place of `--private`. `--private` hides the game with the rest of the home folder; `--whitelist` shows an empty home that holds only that folder.
 - Each jail has its own `/tmp` and so its own wineserver. Take a lock (`flock`) so two programs never use the prefix at once.
-- Still open: the X server (under X11 a program can read the screen and the keys) and `/run/user/UID`. Say so in the report.
+- The two `RUNUSER` options leave only the sound sockets of `/run/user/UID`. Without them the program can use the ssh-agent and the keyring.
+- The desktop's X server is a way out of the jail: a program can type into a terminal with XTEST. Run the game in gamescope and hide every X server that runs before gamescope starts, with its cookie. Without gamescope the hole stays open. Say so in the report.
+
+    ```sh
+    # only live servers: gamescope can take the number of a dead one, and the game must open that display
+    mapfile -t hide < <(awk '$NF ~ "^/tmp/.X11-unix/X" && !seen[$NF]++ { print "--blacklist=" $NF }' /proc/net/unix)
+    # the socket has an abstract name too, so hide the cookie and the copy that firejail puts in the private home
+    hide+=(--blacklist="$HOME/.Xauthority" --blacklist=GAMEROOT/home/.Xauthority --rmenv=XAUTHORITY)
+    ```
+
 - A program that wants its online part gets no silent exception. Ask the user.
 
 ## 4. Fullscreen
