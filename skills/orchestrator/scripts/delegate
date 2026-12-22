@@ -4,6 +4,8 @@
 # delegate status [n]                   the n newest runs (default 15): start, state, agent, model, folder, task
 # delegate <agent> <dir> [model] < task run one agent headless in <dir>, print only its final message
 # DELEGATE_PANES=<tmux session> also shows every run live in its own pane (window "agents" of that session).
+# DELEGATE_KEY=ANTHROPIC_API_KEY bills that key only, for example when the credit of the other one is used up.
+# DELEGATE_TIMEOUT=SECONDS stops a run later than after 1800; DELEGATE_RESUME=ID goes on with a claude session (session_id in its log).
 set -eu
 state=${DELEGATE_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/orchestrator}
 secrets=$HOME/.config/secrets/env
@@ -17,7 +19,7 @@ show='. as $l | try (fromjson | if type == "object" then (select(.type == "assis
 find_key() {
     key='' key_name=''
     [ -z "${DELEGATE_LOGIN:-}" ] || return 0
-    for n in ANTHROPIC_DELEGATE_API_KEY ANTHROPIC_API_KEY; do
+    for n in ${DELEGATE_KEY:-ANTHROPIC_DELEGATE_API_KEY ANTHROPIC_API_KEY}; do
         eval "key=\${$n:-}"
         if [ -z "$key" ] && [ -r "$secrets" ]; then
             key=$(awk -v n="$n" '$0 ~ "^(export[[:space:]]+)?" n "=" {sub(/^[^=]*=/, ""); gsub(/^[[:space:]"'"'"']+|[[:space:]"'"'"']+$/, ""); print; exit}' "$secrets")
@@ -215,6 +217,8 @@ case $agent in
         export CLAUDE_NOTIFY_OFF=1 ENABLE_CLAUDEAI_MCP_SERVERS=false
         unset CLAUDECODE
         set -- claude -p --model "${model:-sonnet}" --dangerously-skip-permissions --strict-mcp-config
+        # The session to go on with, from the folder it ran in.
+        [ -z "${DELEGATE_RESUME:-}" ] || set -- "$@" --resume "$DELEGATE_RESUME"
         if [ -n "$key" ]; then
             unset ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN
             set -- "$@" --settings "{\"apiKeyHelper\": \"cat '$base.key'\"}"
