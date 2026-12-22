@@ -5,6 +5,8 @@
 
 Agent skills for UI verification, Android devices, Windows programs in a Wine sandbox, releases, dependency updates, disk cleanup, logo design, orchestrating other coding agents and a CLI project tracker.
 
+![The nine skills installed for Claude Code, a sheet of three logo concepts and mockups of the chosen one from logo-design, and the orchestrator's delegate script with the state of three agent runs](docs/images/showcase.png)
+
 ## Features
 
 | Skill                                                      | What it does                                                                                                                                                                                                    |
