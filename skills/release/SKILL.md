@@ -23,7 +23,7 @@ SemVer: a breaking change for users bumps major (minor before 1.0), new capabili
 
 ## 4. Write the changelog entry
 
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) under `## [Unreleased]`, grouped as Added, Changed, Fixed, Removed. Write for the people who use the project: name the feature, command or option, say what they can now do or what stopped breaking. Internal work (refactors, CI, tooling, the machines it was built on, who or what wrote it) stays out unless it changes behaviour for users. Match the earlier entries' tone and length.
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) under `## [Unreleased]`, grouped as Added, Changed, Fixed, Removed. Write for the people who use the project: name the feature, command or option, say what they can now do or what stopped breaking. Say what is true after the release ("the label is no longer blue"), never only the old fault ("the label was blue"). Internal work (refactors, CI, tooling, the machines it was built on, who or what wrote it) stays out unless it changes behaviour for users. Match the earlier entries' tone and length.
 
 ## 5. Bump, commit, tag, push
 
