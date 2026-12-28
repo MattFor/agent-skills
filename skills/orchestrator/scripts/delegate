@@ -3,6 +3,7 @@
 # delegate models <agent>               model names that agent accepts
 # delegate status [n]                   the n newest runs (default 15): start, state, agent, model, folder, task
 # delegate <agent> <dir> [model] < task run one agent headless in <dir>, print only its final message
+# DELEGATE_ACCOUNT=NAME pins one account; otherwise agent-accounts picks the first account with quota.
 # DELEGATE_PANES=<tmux session> also shows every run live in its own pane (window "agents" of that session).
 # DELEGATE_KEY=ANTHROPIC_API_KEY bills that key only, for example when the credit of the other one is used up.
 # DELEGATE_TIMEOUT=SECONDS stops a run later than after 1800; DELEGATE_RESUME=ID goes on with a claude session (session_id in its log).
@@ -54,17 +55,46 @@ limits() {
     done
 }
 
+# Print extra accounts registered for an agent, when agent-accounts is installed.
+acct_note() {
+    have agent-accounts || return 0
+    n=$(agent-accounts dirs "$1" --extra-only 2>/dev/null | wc -l)
+    [ "$n" -gt 0 ] || return 0
+    echo "         accounts: default + $n extra (agent-accounts status $1)"
+}
+
+# Wrap CMD through agent-accounts exec when installed (skip for local/ollama and explicit Claude API keys).
+run_with_account() {
+    ag=$1
+    shift
+    if [ "$ag" = local ] || ! have agent-accounts; then
+        run "$@"
+        return
+    fi
+    if [ -n "${DELEGATE_ACCOUNT:-}" ]; then
+        run agent-accounts exec "$ag" --account "$DELEGATE_ACCOUNT" --quiet -- "$@"
+    elif [ -n "${DELEGATE_NO_RETRY:-}" ]; then
+        run agent-accounts exec "$ag" --auto -- "$@"
+    else
+        run agent-accounts exec "$ag" --auto --retry-on-limit -- "$@"
+    fi
+}
+
 case ${1:-} in
     list)
-        have codex && echo "codex    $(codex --version 2>/dev/null)" && limits codex
-        have cursor-agent && echo "cursor   $(cursor-agent status 2>&1 | grep -q "Logged in" && echo logged in || echo not logged in)" && limits cursor
-        have copilot && echo "copilot  $(copilot --version 2>/dev/null | head -1)" && limits copilot
-        have agy && echo "agy      Antigravity $(agy --version 2>/dev/null | head -1)" && limits agy
-        have vibe && echo "vibe     $(vibe --version 2>/dev/null | head -1)" && limits vibe
+        have codex && echo "codex    $(codex --version 2>/dev/null)" && acct_note codex && limits codex
+        have cursor-agent && echo "cursor   $(cursor-agent status 2>&1 | grep -q "Logged in" && echo logged in || echo not logged in)" && acct_note cursor && limits cursor
+        have copilot && echo "copilot  $(copilot --version 2>/dev/null | head -1)" && acct_note copilot && limits copilot
+        have agy && echo "agy      Antigravity $(agy --version 2>/dev/null | head -1)" && acct_note agy && limits agy
+        have vibe && echo "vibe     $(vibe --version 2>/dev/null | head -1)" && acct_note vibe && limits vibe
         if have claude; then
             find_key
             echo "claude   $(claude --version 2>/dev/null), billed to: ${key_name:-the logged-in plan}"
+            acct_note claude
             limits claude
+        fi
+        if have dsclaude; then
+            echo "deepseek Claude Code via DeepSeek (deepseek-flash[1m] / deepseek-v4-pro[1m])"
         fi
         if have codex && have ollama && ollama list >/dev/null 2>&1; then
             echo "local    ollama: $(ollama list | awk 'NR>1 && $1 !~ /embed/ {printf "%s ", $1}')"
@@ -178,33 +208,46 @@ case $agent in
         for s in $(mcp_names codex); do set -- "$@" -c "mcp_servers.$s.enabled=false"; done
         [ "$agent" = local ] && set -- "$@" --oss --local-provider ollama -m "${model:-${DELEGATE_LOCAL_MODEL:-qwen3.6:35b-a3b-coding}}"
         [ "$agent" = codex ] && [ -n "$model" ] && set -- "$@" -m "$model"
-        run codex "$@" - <"$base.task" >"$base.log" 2>&1 || rc=$?
+        run_with_account "$agent" codex "$@" - <"$base.task" >"$base.log" 2>&1 || rc=$?
         ;;
     cursor)
         # Grok has no per-run switch for its own servers: they start, but every MCP tool is denied.
         set -- -p --output-format text --force --trust --workspace "$dir" --deny 'mcp__*'
         [ -n "$model" ] && set -- "$@" --model "$model"
-        run env GROK_CLAUDE_MCPS_ENABLED=0 GROK_CURSOR_MCPS_ENABLED=0 cursor-agent "$@" -- "$(cat "$base.task")" >"$base.out" 2>"$base.log" || rc=$?
+        run_with_account cursor env GROK_CLAUDE_MCPS_ENABLED=0 GROK_CURSOR_MCPS_ENABLED=0 cursor-agent "$@" -- "$(cat "$base.task")" >"$base.out" 2>"$base.log" || rc=$?
         ;;
     copilot)
         set -- -s --allow-all --disable-builtin-mcps
         for s in $(mcp_names copilot); do set -- "$@" --disable-mcp-server "$s"; done
         [ -n "$model" ] && set -- "$@" --model "$model"
-        run copilot "$@" -p "$(cat "$base.task")" >"$base.out" 2>"$base.log" || rc=$?
+        run_with_account copilot copilot "$@" -p "$(cat "$base.task")" >"$base.out" 2>"$base.log" || rc=$?
         ;;
     agy)
         set -- --dangerously-skip-permissions
         [ -n "$model" ] && set -- "$@" --model "$model"
-        run agy "$@" -p "$(cat "$base.task")" >"$base.out" 2>"$base.log" </dev/null || rc=$?
+        run_with_account agy agy "$@" -p "$(cat "$base.task")" >"$base.out" 2>"$base.log" </dev/null || rc=$?
         ;;
     vibe)
         set -- --auto-approve --trust --workdir "$dir" --prompt-file "$base.task"
         [ -n "$model" ] && set -- "$@" --model "$model"
-        run env VIBE_ENABLE_MCP=false vibe "$@" >"$base.out" 2>"$base.log" </dev/null || rc=$?
+        run_with_account vibe env VIBE_ENABLE_MCP=false vibe "$@" >"$base.out" 2>"$base.log" </dev/null || rc=$?
+        ;;
+    deepseek)
+        export CLAUDE_NOTIFY_OFF=1 ENABLE_CLAUDEAI_MCP_SERVERS=false
+        unset CLAUDECODE
+        set -- dsclaude -p --dangerously-skip-permissions --strict-mcp-config
+        [ -z "$model" ] || set -- "$@" --model "$model"
+        [ -z "${DELEGATE_ACCOUNT:-}" ] || set -- "$@" --account "$DELEGATE_ACCOUNT"
+        if ! have jq; then
+            run "$@" <"$base.task" >"$base.out" 2>"$base.log" || rc=$?
+        else
+            run "$@" --verbose --output-format stream-json <"$base.task" >"$base.log" 2>&1 || rc=$?
+            jq -rR 'fromjson? | select(.type == "result") | .result // empty' "$base.log" >"$base.out" || :
+        fi
         ;;
     claude)
         # A key bills Console API credits instead of the plan. apiKeyHelper reads it from a private file: never argv or env.
-        if [ -n "$key" ]; then
+        if [ -n "$key" ] && [ -z "${DELEGATE_ACCOUNT:-}" ]; then
             # Key files of killed runs go too.
             for f in "$state"/*.key; do
                 p=${f%.key}
@@ -219,20 +262,27 @@ case $agent in
         set -- claude -p --model "${model:-sonnet}" --dangerously-skip-permissions --strict-mcp-config
         # The session to go on with, from the folder it ran in.
         [ -z "${DELEGATE_RESUME:-}" ] || set -- "$@" --resume "$DELEGATE_RESUME"
-        if [ -n "$key" ]; then
+        if [ -n "$key" ] && [ -z "${DELEGATE_ACCOUNT:-}" ]; then
             unset ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN
             set -- "$@" --settings "{\"apiKeyHelper\": \"cat '$base.key'\"}"
-        fi
-        if ! have jq; then
-            run "$@" <"$base.task" >"$base.out" 2>"$base.log" || rc=$?
+            if ! have jq; then
+                run "$@" <"$base.task" >"$base.out" 2>"$base.log" || rc=$?
+            else
+                # The event stream goes to the log, where a pane and `status` follow it.
+                run "$@" --verbose --output-format stream-json <"$base.task" >"$base.log" 2>&1 || rc=$?
+                jq -rR 'fromjson? | select(.type == "result") | .result // empty' "$base.log" >"$base.out" || :
+            fi
         else
-            # The event stream goes to the log, where a pane and `status` follow it.
-            run "$@" --verbose --output-format stream-json <"$base.task" >"$base.log" 2>&1 || rc=$?
-            jq -rR 'fromjson? | select(.type == "result") | .result // empty' "$base.log" >"$base.out" || :
+            if ! have jq; then
+                run_with_account claude "$@" <"$base.task" >"$base.out" 2>"$base.log" || rc=$?
+            else
+                run_with_account claude "$@" --verbose --output-format stream-json <"$base.task" >"$base.log" 2>&1 || rc=$?
+                jq -rR 'fromjson? | select(.type == "result") | .result // empty' "$base.log" >"$base.out" || :
+            fi
         fi
         ;;
     *)
-        echo "unknown agent: $agent (codex cursor copilot agy vibe claude local)" >&2
+        echo "unknown agent: $agent (codex cursor copilot agy vibe claude deepseek local)" >&2
         exit 2
         ;;
 esac
