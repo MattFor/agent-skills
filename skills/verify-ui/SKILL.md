@@ -9,11 +9,11 @@ Code that compiles can still look broken. A change counts as verified only once 
 
 ## 1. Pick the surface
 
-| Surface           | With [agent-tools](https://github.com/MattFor/agent-tools)                                              | Without                                                                           |
-|-------------------|---------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
-| Web page          | `webshot URL out.png [--size WxH] [--mobile] [--dark] [--full] [--click CSS] [--wait-for CSS]`          | Playwright, or `chrome-headless-shell --screenshot=out.png --window-size=W,H URL` |
-| Desktop GUI (X11) | `eval "$(xlab up 1280x800)"`, start the app, `xlab win PAT`, `xlab input …`, `xlab shot -w PAT out.png` | `Xvfb :99` + a window manager, `xdotool`, `import -window ID out.png`             |
-| Terminal UI       | `tui start NAME -- CMD`, `tui keys NAME …`, `tui screen NAME`                                           | `tmux -L test new -d -x 120 -y 40 CMD`, `send-keys`, `capture-pane -p`            |
+| Surface           | With [agent-tools](https://github.com/MattFor/agent-tools)                                                                                                                               | Without                                                                           |
+|-------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| Web page          | `webshot URL… sheet.png --views all`: one labelled picture of desktop and phone, light and dark. One view: `webshot URL out.png [--size WxH] [--mobile] [--dark] [--full] [--click CSS]` | Playwright, or `chrome-headless-shell --screenshot=out.png --window-size=W,H URL` |
+| Desktop GUI (X11) | `eval "$(xlab up 1280x800)"`, start the app, `xlab win PAT`, `xlab input …`, `xlab shot -w PAT out.png`                                                                                  | `Xvfb :99` + a window manager, `xdotool`, `import -window ID out.png`             |
+| Terminal UI       | `tui start NAME -- CMD`, `tui keys NAME …`, `tui screen NAME`                                                                                                                            | `tmux -L test new -d -x 120 -y 40 CMD`, `send-keys`, `capture-pane -p`            |
 
 Run apps on a private display or tmux server, never the user's own, and send their sound to a null sink.
 
@@ -25,7 +25,7 @@ When fixing or restyling something, capture the same views from the unchanged co
 
 First list every view the change reaches: also the pages and windows that share its component, style or string. Then take each one at each size and theme the project supports:
 
-- Web: desktop 1440x900, phone (`--mobile`), dark mode if the site has one, `--full` for long pages, plus the state after the interaction you changed (`--click`, hover via `--eval`).
+- Web: desktop 1440x900, phone, both themes and several pages in one call (`--views all`, or a list such as `1440x900,phone+dark`), `--full` for long pages, plus the state after the interaction you changed (`--click`, hover via `--eval`).
 - GUI: the main window and every dialog or panel you changed, at the default size and at a small one.
 - TUI: 80x24 and a wide terminal.
 
@@ -33,9 +33,9 @@ Done when every view in the matrix has an image file.
 
 ## 4. Look at every image
 
-Open each one (read the PNG as an image) and check: clipping and overflow, alignment and spacing against neighbouring elements, truncated text, contrast in dark mode, focus and hover states, empty and error states. Zoom into the changed region when it is small: `magick in.png -crop WxH+X+Y +repage -scale 300% zoom.png`.
+Open each one (read the PNG as an image, in the call after the one that makes it) and check: clipping and overflow, alignment and spacing against neighbouring elements, truncated text, contrast in dark mode, focus and hover states, empty and error states. Zoom into the changed region when it is small: `magick in.png -crop WxH+X+Y +repage -scale 300% zoom.png`.
 
-For web pages, console errors and uncaught exceptions must be zero, or each one explained.
+For web pages, `wide:` names a page that is wider than its view. Console errors and uncaught exceptions must be zero, or each one explained.
 
 ## 5. Compare before and after
 
