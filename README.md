@@ -68,4 +68,4 @@ orchestrator", "add a todo"). In Claude Code they are also slash commands, such 
 ## License
 
 MIT, see [LICENSE](LICENSE). By [MattFor](https://github.com/MattFor). The logo library's SVGs are CC0 from
-gilbarbara/logos, see [its notice](skills/logo-design/assets/library/NOTICE.md).
+[gilbarbara/logos](https://github.com/gilbarbara/logos), see [its notice](skills/logo-design/assets/library/NOTICE.md).
