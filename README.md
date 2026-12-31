@@ -2,6 +2,9 @@
 
 [![CI](https://github.com/MattFor/agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/MattFor/agent-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![|](https://img.shields.io/badge/-6e7681?style=flat)
+[![Discord](https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/T2yNra8A9x)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/mattfor)
 
 Agent skills for UI verification, Android devices, Windows programs in a Wine sandbox, releases, dependency updates, disk cleanup, logo design, orchestrating other coding agents and a CLI project tracker.
 
