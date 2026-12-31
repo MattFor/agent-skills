@@ -20,6 +20,11 @@ so ask one question before anything else, with the first answer as the default:
    a model set on each.
 2. Every agent on this machine: carry on below.
 
+Then check that a team pays. It does for very large work with many independent parts, and seldom
+for the rest: one agent with a test that must pass is cheaper and about as good. For more than 15
+workers, name the independent parts and the expected price, and wait for a yes. If the work does
+not split, say so and propose to do it alone.
+
 A brief that already says which agents to use (a sub-orchestrator's brief, for example) is the
 answer: don't ask again.
 
